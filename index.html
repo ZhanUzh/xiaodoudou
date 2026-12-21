@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>if (/\bLine\//i.test(navigator.userAgent) && !/openExternalBrowser/.test(location.search)) location.replace(location.pathname + "?openExternalBrowser=1");</script>
 <title>小豆豆的流浪冒險</title>
 <meta name="description" content="在宜蘭分隔島被撿到的賓士貓小豆豆，一路跑到有家的地方。左右換道、跳躍、滑行，打敗九隻老大！">
 <meta property="og:type" content="website">
@@ -45,7 +46,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #boss b{display:flex;gap:5px;justify-content:center;margin-top:3px}#boss i{width:34px;height:13px;border-radius:5px;background:#0b1a2c99;border:2px solid #fff}#boss i.on{background:#ff4b4b}
 #arrow{position:fixed;left:0;right:0;top:34%;display:flex;justify-content:center;gap:40px;pointer-events:none}
 #arrow svg{width:104px;height:104px;fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 4px #0b1a2c)}
-#pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#pick span{width:100%;font-size:15px}#pick button{padding:6px 18px;font-size:16px}
+#pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#pick button{padding:6px 18px;font-size:16px}
 #en{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:15px}
 #bar{width:min(36vw,170px);height:14px;border-radius:9px;background:#0b1a2c88;padding:3px}
 #bar i{display:block;height:100%;border-radius:6px;background:#8ddc5a}
@@ -621,7 +622,7 @@ function turn(d) {
 }
 
 /* ================= 聲音 ================= */
-let ac = null, mute = store.get('cat3d-mute', '0') === '1', master = null, bus = null, playing = null, wantM = '', wantV = 1;
+let ac = null, mute = false, master = null, bus = null, playing = null, wantM = '', wantV = 1;
 const dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100), bufs = {}, SX = { jump: 3, land: 3, lane: 3, slide: 2, turn: 2, bump: 2, bark: 2, crack: 2, hit: 2 };
 const LOOP = {"m0": 33.10346, "m1": 30.96775, "m2": 36.92308, "b0": 25.26317, "b1": 24.61538, "b2": 23.41463, "home": 24.0, "b3": 30.47619, "b4": 27.82608, "b5": 25.94594, "b6": 22.85715, "b7": 24.30379, "b8": 22.06896};
 function buf(k) { return bufs[k] ??= new Promise((ok, no) => { const b = window.AUD?.[k]; if (!b) { delete bufs[k]; return no(k); } const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); delete window.AUD[k]; dec.decodeAudioData(a.buffer, ok, no); }).then(b => ready[k] = b); }
@@ -634,14 +635,15 @@ function music(k, v = 1) {
 function song() {                   // 現在該放哪一首：王關有自己的音樂
   if (!ac || !S || mode === 'load' || mode === 'go' || mode === 'pause') return; if (S.won) return music(''); const o = mode === 'over'; music(mode === 'title' ? 'home' : S.b ? foe().tune || 'b' + S.ch : 'm' + S.sky, o ? .3 : mode === 'card' ? .6 : 1);
 }
-function wake() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = mute ? 0 : 1; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .18; master.connect(lim).connect(ac.destination); bus = ac.createGain(); bus.gain.value = .62; bus.connect(master); ac.onstatechange = () => ac.state === 'running' && song(); } if (ac.state !== 'running') ac.resume().catch(() => {}); song(); } catch {} }
+function wake() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = mute ? 0 : 1; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .18; master.connect(lim).connect(ac.destination); bus = ac.createGain(); bus.gain.value = .62; bus.connect(master); ac.onstatechange = () => ac.state === 'running' && song(); } if (ac.state !== 'running') ac.resume().then(song).catch(() => {}); song(); } catch {} }
+for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, () => { if (mode !== 'pause' && ac?.state !== 'running') wake(); }, true);
 const PENT = [0, 2, 4, 7, 9, 12, 14, 16], KEY = { m1: -5, b0: 5, b2: -5 };
 function munch() { S.combo = S.t - (S.ate ?? -9) < 1.1 ? Math.min(7, S.combo + 1) : 0; S.ate = S.t; sfx('fish', .8, 2 ** ((PENT[S.combo] + (S.b && foe().key || KEY[wantM] || 0)) / 12)); }
 const loadAudio = async () => { for (const k of Object.keys(window.AUD || {})) if (!LOOP[k]) await pre(k); };
 
 /* ================= 遊戲規則 ================= */
 const GRAV = 8 * TUNE.jumpHeight / TUNE.jumpTime ** 2, JV = GRAV * TUNE.jumpTime / 2, FAR = 115;
-let mode = 'load', best = +store.get('cat3d-best', 0) || 0, S, open = clamp(+store.get('cat3d-open', 0) || 0, 0, 3);
+let mode = 'load', best = +store.get('cat3d-best', 0) || 0, S;
 const clearShots = () => { for (const h of S.shots) { h.m.visible = false; near.remove(h.m); pool[h.m.userData.k].push(h.m); } S.shots = []; };
 function reset(ch = 0, boss = false) {
   if (S) clearShots();
@@ -797,14 +799,17 @@ function story(c, ms) { $('cap').innerHTML = `<b>${c.name}</b><span>${c.text}</s
 function panel(t, m, go, f, m2) { $('ttl').textContent = t; $('msg').textContent = m; $('go').textContent = go; $('go').hidden = false; onGo = f; mode = m2; ui(); }
 function ui() {
   song(); const p = mode === 'play'; $('panel').hidden = p || busy; if (!p) $('cap').hidden = true; $('pause').hidden = $('en').hidden = !p; $('how').hidden = mode !== 'title'; $('best').textContent = '最高 ' + best; if (!p) $('sign').hidden = $('arrow').hidden = true; hpUi();
-  $('score').hidden = $('best').hidden = drill && mode !== 'title'; const dr = mode === 'over' && (drill || S.ch === 3); $('pick').hidden = !dr && (mode !== 'title' || !open); $('top').hidden = mode !== 'over' || drill || !Board.cand; if (dr) $('pick').innerHTML = drill ? '<button>正式開始（從第一章）</button>' : `<button data-r="${round}">練習打${EB[round % 6].bn}（不計分）</button>`; if (mode === 'title' && open) $('pick').innerHTML = '<span>練習（不計分、不上榜）</span>' + CH.slice(0, open + 1).map((c, i) => `<button data-c="${i}">${c.name.slice(0, 3)}</button>`).join('') + (open > 2 ? '<button data-c="3">無盡模式</button>' : '');
+  $('score').hidden = $('best').hidden = drill && mode !== 'title'; $('pick').hidden = mode !== 'title' && mode !== 'over'; $('pick').innerHTML = `<button>${mode === 'title' ? '練習王關' : '回主選單'}</button>`; $('top').hidden = mode !== 'over' || drill || !Board.cand;
 }
 async function prep(ch) {          // 第一次進入新街區時才蓋房子
   const th = ch % 3, need = ch === 3 ? [0, 1, 2] : [th]; for (const k of need) if (!themes[k]) { const a = []; for (let i = 0; i < 4; i++) { a.push(street(101 + i * 37 + k * 1000, k)); if (mode === 'load') { $('msg').textContent = `正在佈置街道… ${(i + 1) * 25}%`; await new Promise(r => setTimeout(r)); } } themes[k] = a; }
 }
 function snap() { for (let i = 0; i < 50; i++) light(.5); bakeEnv(); envT = 0; const t = S.ch < 3 ? [S.ch] : [0, 1, 2]; if (!warmed.has(t.length > 1 ? 3 : t[0])) { warmed.add(t.length > 1 ? 3 : t[0]); warm(t); } }
 const warmed = new Set();
-async function title() { mode = 'load'; carry = round = 0; drill = false; await prep(0); reset(0); snap(); panel('小豆豆的流浪冒險', open ? '從第一章一路跑，分數才會上榜' : '吃小魚補體力，別被狗追上', '開始', () => { carry = round = 0; drill = false; goTo(0); }, 'title'); }
+async function title() { mode = 'load'; carry = round = 0; drill = false; await prep(0); reset(0); snap(); panel('小豆豆的流浪冒險', '吃小魚補體力，別被狗追上', '開始', () => { carry = round = 0; drill = false; goTo(0); }, 'title'); }
+let lastB = -1; function practice() { let i; do i = Math.random() * 9 | 0; while (i === lastB); lastB = i; carry = 0; drill = true; round = Math.max(0, i - 3); goTo(Math.min(3, i), true); }      // 隨機一隻王，不連續重複
+async function home() { if (busy) return; busy = true; $('cover').className = 'on'; await wait(320); busy = false; await title(); $('cover').className = ''; }
+const again = () => { if (performance.now() - S.deadAt < 450) return; carry = 0; goTo(S.ch, true); };
 async function goTo(ch, boss = false) {            // 不停下來，直接接到下一章；3 是無盡模式
   if (busy) return; busy = true; wake(); pre('m' + thOf(ch)); pre(ch < 3 ? 'b' + ch : EB[round % 6].tune); mode = 'go'; ui(); $('cover').className = 'on'; await wait(360); mode = 'load';
   await prep(ch); reset(ch, boss); snap(); if (!boss) S.next = ch === 0 ? 78 : 84; busy = false; intro = 1; play(); view(9, 0); cp.copy(ca); cl.copy(cb); if (!boss) { const n = EB[round % 6]; story(ch < 3 ? CH[ch] : round ? { name: `下一隻：${n.bn}`, text: `難度 ${n.lv}。${n.tip}。` } : FREE, ch === 3 && !round ? 8000 : 5500); } await wait(60); $('cover').className = ''; if (document.hidden) pause(true);
@@ -812,12 +817,13 @@ async function goTo(ch, boss = false) {            // 不停下來，直接接�
 function play() { wake(); mode = 'play'; ui(); }
 function die(w) {
   mode = 'over'; S.deadAt = performance.now(); S.why = w; S.shake = .5; if (w === 'gap' || w === 'rift') { sfx('fall'); sfx('thud', .8, 1, .7); } else if (w === 'dream') { sfx('gong', 1, .6); } else if (w === 'dog') { sfx('bark'); sfx('bark', 1, .95, .3); } else { sfx('crash'); if (w === 'truck' || w === 'scoot' || w === 'auto' || w === 'can') sfx('metal', .8, 1, .04); } sfx('lose', .8, 1, .55); const sc = score(), rec = sc > best && !drill; if (rec) { best = sc; store.set('cat3d-best', best); }
-  const ch = S.ch, boss = !!S.b; Board.offer(sc); if (ch === 3) return panel(FAIL[w], drill ? '練習不計分' : `${rec ? '新紀錄！' : ''}${sc} 分，打敗 ${round} 隻王`, drill ? '再練一次' : '從第一章再跑', () => { if (performance.now() - S.deadAt < 450) return; carry = 0; if (drill) return goTo(3, boss); round = 0; goTo(0); }, 'over');
-  panel(FAIL[w], boss ? `${CH[ch].bn}還剩 ${S.b.hp} 格血，會從老大這裡重新開始` : drill ? '練習不計分' : `${rec ? '新紀錄！' : ''}${sc} 分，吃了 ${S.fish} 條小魚`, boss ? '再挑戰一次' : '再跑一次', () => { if (performance.now() - S.deadAt < 450) return; reset(ch, boss); play(); intro = 1; }, 'over');
+  const ch = S.ch, boss = !!S.b; Board.offer(sc); if (drill) return panel(FAIL[w], `${foe().bn}還剩 ${S.b.hp} 格血`, '重新', again, 'over'); if (ch === 3) return panel(FAIL[w], `${rec ? '新紀錄！' : ''}${sc} 分，打敗 ${round} 隻王`, '從第一章再跑', () => { if (performance.now() - S.deadAt < 450) return; carry = round = 0; goTo(0); }, 'over');
+  panel(FAIL[w], boss ? `${CH[ch].bn}還剩 ${S.b.hp} 格血，會從老大這裡重新開始` : `${rec ? '新紀錄！' : ''}${sc} 分，吃了 ${S.fish} 條小魚`, boss ? '再挑戰一次' : '再跑一次', () => { if (performance.now() - S.deadAt < 450) return; reset(ch, boss); play(); intro = 1; }, 'over');
 }
 function win() {
+  if (drill) { S.deadAt = performance.now(); return panel('打贏了！', `你打敗了${foe().bn}`, '重新', again, 'over'); }
   const ch = S.ch; if (ch === 3) { S.dist += EB[round % 6].lv * 100; round++; } const sc = score(); if (sc > best && !drill) { best = sc; store.set('cat3d-best', best); }
-  if (ch < 3) { open = Math.max(open, ch + 1); store.set('cat3d-open', open); round = 0; } carry = sc; goTo(Math.min(3, ch + 1));
+  if (ch < 3) { round = 0; } carry = sc; goTo(Math.min(3, ch + 1));
 }
 let resume = null; function pause(on) { if (on && mode === 'play') { const f = onGo; panel('暫停中', '貓咪在原地等你', '繼續', () => pause(false), 'pause'); resume = f; ac?.suspend(); } else if (!on && mode === 'pause') { wake(); mode = 'play'; ui(); } }
 
@@ -900,9 +906,9 @@ function show(t, dt) {
   for (const h of S.shots) { near.add(h.m); const b = S.b || { x: 0, z: -30 }; h.m.position.set(mix(h.x, b.x, h.t), 1 + Math.sin(h.t * Math.PI) * 3 + h.t * 2.6, mix(-1, b.z + 1, h.t)); h.m.rotation.x = -h.t * 14; }
   let n = 0; for (const f of S.fishes) if (!f.got && n < FN) { Q.makeRotationY(t * 2.6 + f.x); Q.scale(Q2.setScalar(1.25)); Q.setPosition(f.x, f.y + .06 * Math.sin(t * 4 + n), f.z); fishM.setMatrixAt(n++, Q); } fishM.count = n; fishM.instanceMatrix.needsUpdate = true;
   n = 0; for (const b of bits) { b.t -= dt; b.vy -= 9 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += (b.vz + (mode === 'play' ? S.speed * .5 : 0)) * dt; if (b.t > 0) { Q.makeScale(b.t * 2, b.t * 2, b.t * 2); Q.setPosition(b.x, b.y, b.z); bitM.setMatrixAt(n, Q); bitM.setColorAt(n++, b.c); } } while (bits[0] && bits[0].t <= 0) bits.shift(); bitM.count = n; bitM.instanceMatrix.needsUpdate = bitM.instanceColor.needsUpdate = true;
-  const since = (performance.now() - S.deadAt) / 1000, over = mode === 'over', fell = over && (S.why === 'gap' || S.why === 'rift'), calmDead = S.why === 'dog' || S.why === 'dream'; island.visible = island.on && S.turns === 0 && S.sd < 60; island.position.z = S.sd; const up = island.visible ? .2 * clamp(1.6 - S.sd, 0, 1) : 0; catB.G.position.set(S.x, up + (fell ? S.y - Math.min(2.4, since * since * 14) : S.y), fell ? -.3 : 0); const d = clamp((LX[S.lane] - S.x) * .5, -.6, .6);
+  const since = (performance.now() - S.deadAt) / 1000, over = mode === 'over' && !S.won, fell = over && (S.why === 'gap' || S.why === 'rift'), calmDead = S.why === 'dog' || S.why === 'dream'; island.visible = island.on && S.turns === 0 && S.sd < 60; island.position.z = S.sd; const up = island.visible ? .2 * clamp(1.6 - S.sd, 0, 1) : 0; catB.G.position.set(S.x, up + (fell ? S.y - Math.min(2.4, since * since * 14) : S.y), fell ? -.3 : 0); const d = clamp((LX[S.lane] - S.x) * .5, -.6, .6);
   catB.G.rotation.set(fell ? -Math.min(1, since * 3) : 0, mode === 'play' ? -d * .8 : 0, over && !calmDead && !fell ? Math.min(1.45, since * 6) : over ? 0 : -d * .35); if (over && !calmDead && !fell) catB.G.position.y += .16;
-  const still = ['title', 'pause', 'load', 'card'].includes(mode); pose(catB, S.ph, still ? 'idle' : over ? 'air' : S.air ? 'air' : S.slide > 0 ? 'slide' : 'run', t);
+  const still = ['title', 'pause', 'load', 'card'].includes(mode) || mode === 'over' && S.won; pose(catB, S.ph, still ? 'idle' : over ? 'air' : S.air ? 'air' : S.slide > 0 ? 'slide' : 'run', t);
   /* 柴犬：平常在後面追，第三章變成老大 */
   const b = S.b; dogB.G.rotation.y = 0; dogB.G.scale.setScalar(1.22);
   if (b && b.kind === 'dog') { dogB.G.visible = true; dogB.G.scale.setScalar(5.6); const hop = Math.max(0, Math.sin(b.t * 4.4)) * 1.5; dogB.G.position.set(b.x, b.out ? 0 : hop, b.z); dogB.G.rotation.y = b.out ? Math.PI : b.hurt > 0 ? b.hurt * 11.4 : 0; pose(dogB, S.ph * .7, b.out ? 'idle' : hop > .2 ? 'air' : 'run', t); }
@@ -947,20 +953,21 @@ addEventListener('keydown', e => {
 // 有些手機瀏覽器（LINE、FB 內建的）一碰畫面就送出 blur，所以用手指玩時只看 visibilitychange
 let byTouch = touch; addEventListener('pointerdown', e => { byTouch = e.pointerType === 'touch'; }, true); addEventListener('keydown', () => { byTouch = false; }, true);
 document.addEventListener('touchmove', e => { if (e.cancelable && !e.target.closest?.('#board')) e.preventDefault(); }, { passive: false });
+$('cv').addEventListener('touchstart', e => { if (mode === 'play' && e.cancelable) e.preventDefault(); }, { passive: false });      // 不讓 LINE 把下滑當成收起網頁
 let g0 = null; $('cv').addEventListener('pointerdown', e => { wake(); g0 = { x: e.clientX, y: e.clientY, done: false }; });
 addEventListener('pointermove', e => { if (!g0 || g0.done) return; const x = e.clientX - g0.x, y = e.clientY - g0.y; if (Math.max(Math.abs(x), Math.abs(y)) < 26) return; g0.done = true; if (Math.abs(x) > Math.abs(y)) move(Math.sign(x)); else y < 0 ? jump() : slide(); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { g0 = null; });
-$('go').addEventListener('click', e => { e.currentTarget.blur(); act(); }); $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; b.blur(); sfx('ui'); carry = 0; if (mode === 'title') { round = 0; drill = true; goTo(+b.dataset.c); } else if (mode === 'over') { if (drill) { round = 0; drill = false; goTo(0); } else { drill = true; round = +b.dataset.r; goTo(3, true); } } });
+$('go').addEventListener('click', e => { e.currentTarget.blur(); act(); }); $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; b.blur(); sfx('ui'); if (mode === 'title') practice(); else if (mode === 'over') home(); });
 $('pause').addEventListener('click', e => { e.currentTarget.blur(); pause(true); });
 function sndUi() { $('wave').style.display = mute ? 'none' : ''; $('snd').setAttribute('aria-label', mute ? '開啟聲音' : '關閉聲音'); }
-$('snd').addEventListener('click', e => { mute = !mute; if (master) master.gain.value = mute ? 0 : 1; store.set('cat3d-mute', mute ? '1' : '0'); sndUi(); wake(); sfx('ui'); e.currentTarget.blur(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); ac?.suspend(); } else if (mode !== 'pause') ac?.resume(); }); addEventListener('blur', () => { if (!byTouch) pause(true); }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size);
+$('snd').addEventListener('click', e => { mute = !mute; if (master) master.gain.value = mute ? 0 : 1; sndUi(); wake(); sfx('ui'); e.currentTarget.blur(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); ac?.suspend(); } else if (mode !== 'pause') ac?.resume(); }); addEventListener('blur', () => { if (!byTouch && !touch) pause(true); }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size);
 
 /* ================= 開場 ================= */
 Object.assign(NV, { rift: 7, swell: 1, orange: 1, tako: 1, sweep: 1, tent: 1, tower: 2, rc: 2, beamL: 1, beamH: 1, claw: 1, orb: 1, gap: 2, bag: 2, can: 1, yarn: 1, bird: 2, auto: 3 }); for (const k in NV) for (let i = 0; i < NV[k]; i++) { PR[k + i] = proto[k](i); pool[k + i] = []; }
 garb.scale.setScalar(1.55); scene.add(kingB, garb); sndUi(); size();
 (async () => {
-  addEventListener('load', loadAudio); await title(); Board.link(); requestAnimationFrame(frame); if (document.readyState === 'complete') loadAudio();
+  addEventListener('load', loadAudio); await title(); wake(); Board.link(); requestAnimationFrame(frame); if (document.readyState === 'complete') loadAudio();
   try { await document.fonts.load('800 90px "Chiron GoRound TC"', VS.concat(HS).map(a => a[0]).join('')); drawSigns(signT.image.getContext('2d')); signT.needsUpdate = true; } catch {}
 })();
 </script>
