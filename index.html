@@ -605,6 +605,21 @@ function makeBird(king) {
 }
 M.gold = std({ roughness: .22, metalness: .85, emissive: '#a86a00', emissiveIntensity: .35 });
 proto.bird = () => { const G = makeBird(false); G.scale.setScalar(1.9); return G; };
+/* ---------- 小柴犬、影子小狗、大骨頭 ---------- */
+const pupG = dark => nets((x, y, z) => { const X = Math.abs(x); let d = ell(x, y, z, [0, .5, -.05], [.25, .24, .44]); d = sm(d, ell(x, y, z, [0, .85, .4], [.27, .25, .25]), .1); d = sm(d, ell(x, y, z, [0, .77, .63], [.12, .09, .13]), .05); d = sm(d, cone(X, y, z, [.15, .98, .36], [.2, 1.2, .33], .1, .025), .03);
+  return sm(d, len(len(y - .8, z + .46) - .15, x) - .075, .05); }, (x, y, z) => { const X = Math.abs(x); if (len(X - .115, (y - .91) * .85, z - .62) < .052) return dark ? '#ff4d6d' : '#1b120c'; if (len(x, y - .81, z - .76) < .052) return '#120d0b'; if (dark) return y > .95 ? '#3a2a5c' : '#2a1f45'; return z > .5 && y < .84 || y < .42 || X > .13 && z > .5 && y < .9 || len(X - .12, y - 1.02, z - .6) < .045 ? '#fbf0dc' : '#dd8a3c'; }, [-.42, .16, -.78], [.42, 1.3, .84], .036);
+for (const [k, dark] of [['pup', 0], ['shade', 1]]) proto[k] = () => {
+  const G = new T.Group(), b = new T.Mesh(pupG(dark), featherM); b.castShadow = true; G.add(b); const g = new T.CapsuleGeometry(.075, .24, 4, 10).translate(0, -.16, 0), m = new T.MeshStandardMaterial({ color: dark ? '#2a1f45' : '#fbf0dc', roughness: .7 });
+  for (const [x, z] of [[-.14, .2], [.14, .2], [-.14, -.32], [.14, -.32]]) { const l = new T.Mesh(g, m); l.position.set(x, .4, z); l.castShadow = true; G.add(l); } G.scale.setScalar(1.15); return G;
+};
+proto.bone = () => { const B = new Batch(); B.add('soft', cyl(.24, .24, 5.6, 18).rotateZ(Math.PI / 2), 0, 0, 0, '#f6ead0'); for (const x of [-1, 1]) for (const z of [-1, 1]) B.add('soft', ball(.36, 18), x * 2.95, z * .24, 0, '#fff6e2'); for (const x of [-1.4, 0, 1.4]) B.add('soft', rbox(.5, .05, .1, .02), x, .235, 0, '#cdb88f'); return B.build(); };
+/* ---------- 要蹲下滑過去的招式：都在頭的高度，橫跨三條軌道 ---------- */
+const trio = f => { const G = new T.Group(); for (const x of LX) { const B = new Batch(); f(B, x); const g = B.build(); g.position.set(x, 1.5, 0); G.add(g); } return G; };
+proto.arm = () => { const B = new Batch(); for (let k = 0; k < 14; k++) B.add('paint', cyl(.2, .2, .5, 16).rotateZ(Math.PI / 2), -3.25 + k * .5, 1.5, 0, k % 2 ? '#26282b' : '#f2c230'); for (const x of [-3.5, 0, 3.5]) B.add('metal', ball(.34, 16), x, 1.5, 0, '#aeb6ba'); for (const x of [-2.1, -1.1, 1.1, 2.1]) { B.add('metal', cyl(.03, .03, .3, 6), x, 1.25, 0, '#7e868a'); B.add('metal', rbox(.4, .1, .34, .03), x, 1.1, 0, '#cfd6d9'); } return B.build(); };
+proto.towel = () => { const B = new Batch(); B.add('soft', cyl(.11, .11, 7.4, 12).rotateZ(Math.PI / 2), 0, 1.75, 0, '#8fae4c'); for (let k = -3; k <= 3; k++) B.add('soft', cyl(.13, .13, .07, 12).rotateZ(Math.PI / 2), k * 1.05, 1.75, 0, '#6f8d35'); [['#ffffff', '#3f9fd0'], ['#ffd9dd', '#e2566b'], ['#fff3c4', '#e8a13a'], ['#ffffff', '#3f9fd0'], ['#ffd9dd', '#e2566b']].forEach(([a, b], k) => { const x = -2.8 + k * 1.4; B.add('soft', rbox(.95, .72, .1, .03), x, 1.42, 0, a); B.add('soft', rbox(.96, .1, .12, .03), x, 1.2, 0, b); }); return B.build(); };
+proto.disc = () => trio((B, x) => { const c = x < 0 ? '#ff4d5e' : x ? '#2f8fe0' : '#ffc42e'; B.add('soft', cyl(.82, .9, .14, 32), 0, 0, 0, c); B.add('soft', new T.TorusGeometry(.86, .075, 8, 32).rotateX(Math.PI / 2), 0, -.03, 0, c); B.add('soft', cyl(.5, .5, .03, 24), 0, .08, 0, '#fff'); for (const a of [0, 2.1, 4.2]) B.add('soft', ball(.11, 10).scale(1, .3, 1), Math.cos(a) * .24, .1, Math.sin(a) * .24, c); });
+proto.lid = () => trio(B => { B.add('metal', cyl(.88, .88, .07, 36), 0, 0, 0, '#dfe5e8'); for (const q of [.86, .6, .34]) B.add('metal', new T.TorusGeometry(q, .035, 6, 36).rotateX(Math.PI / 2), 0, .04, 0, '#aab3b8'); B.add('metal', rbox(.26, .05, .5, .02), .3, .09, 0, '#ffcf3f'); });
+proto.plane = () => trio((B, x) => { const c = x < 0 ? '#2f7fd0' : x ? '#2f9f62' : '#e23b2e'; B.add('paint', ball(.24, 16).scale(.9, .85, 2.7), 0, 0, 0, c); B.add('paint', rbox(1.75, .07, .42, .03), 0, .06, .1, '#ffd23f'); B.add('paint', rbox(.72, .06, .24, .02), 0, .04, -.55, '#ffd23f'); B.add('paint', rbox(.06, .34, .24, .02), 0, .2, -.56, c); B.add('metal', ball(.13, 12), 0, .17, .16, '#bfe8ff'); B.add('soft', cyl(.36, .36, .025, 24).rotateX(Math.PI / 2), 0, 0, .68, '#5b636b'); B.add('soft', ball(.08, 10), 0, 0, .72, '#fff'); });
 /* ---------- 老大 ---------- */
 const kingB = makeBird(true); kingB.scale.setScalar(6.6); kingB.rotation.y = Math.PI;       // 面向玩家
 const garb = (() => {
@@ -803,7 +818,7 @@ function spawnRow() {
   }
   S.next += gap;
 }
-const LOWS = new Set(['swell', 'orange', 'tako', 'rc', 'beamL']), HIGHS = new Set(['sweep', 'beamH']), WALL = new Set(['rcx', 'dive', 'bin', 'tide', 'beamV', 'tent', 'tower', 'claw']);
+const LOWS = new Set(['swell', 'orange', 'tako', 'rc', 'beamL', 'pup', 'shade', 'bone']), HIGHS = new Set(['sweep', 'beamH', 'arm', 'towel', 'disc', 'lid', 'plane']), WALL = new Set(['rcx', 'dive', 'bin', 'tide', 'beamV', 'tent', 'tower', 'claw']);
 const rampAt = o => clamp((o.z + 3.4) / 3.4, 0, 1) * TOP;
 function floorAt(x, y) {
   let h = 0; S.onRamp = false;
@@ -821,7 +836,7 @@ function move(d) {
 }
 function jump() { if (mode === 'play') { S.jbuf = .16; S.sbuf = 0; } }
 function slide() { if (mode === 'play') { S.sbuf = .2; S.jbuf = 0; } }
-const FAIL = { truck: '撞到貨車了', low: '撞到障礙物了', duck: '撞到曬衣竿了', scoot: '撞到機車了', auto: '撞到汽車了', bag: '踩到垃圾袋了', can: '被桶子撞到了', bird: '被鴿子撞到了', gap: '掉進裂縫了', wall: '沒轉彎，撞牆了', dog: '被柴犬追上了', rift: '掉進長裂縫了', swell: '被大浪沖走了', orange: '被橘子撞到了', tako: '被章魚燒撞到了', sweep: '被觸手掃到了', tent: '撞到觸手了', tower: '撞到罐頭塔了', rc: '被遙控車撞到了', rcx: '撞到積木車了', dive: '被俯衝的鴿子撞到了', bin: '撞到垃圾子車了', tide: '撞到巨浪了', beamV: '碰到直立的雷射了', beamL: '碰到低的雷射了', beamH: '碰到高的雷射了', claw: '撞到噩夢的爪子了', dream: '被噩夢抓到了' };
+const FAIL = { truck: '撞到貨車了', low: '撞到障礙物了', duck: '撞到曬衣竿了', scoot: '撞到機車了', auto: '撞到汽車了', bag: '踩到垃圾袋了', can: '被桶子撞到了', bird: '被鴿子撞到了', gap: '掉進裂縫了', arm: '被機械手臂打到了', towel: '撞到掛毛巾的竹竿了', disc: '被飛盤打到了', lid: '被罐頭蓋打到了', plane: '被遙控飛機撞到了', pup: '被小柴犬撲倒了', shade: '被影子小狗撲倒了', bone: '被大骨頭絆倒了', wall: '沒轉彎，撞牆了', dog: '被柴犬追上了', rift: '掉進長裂縫了', swell: '被大浪沖走了', orange: '被橘子撞到了', tako: '被章魚燒撞到了', sweep: '被觸手掃到了', tent: '撞到觸手了', tower: '撞到罐頭塔了', rc: '被遙控車撞到了', rcx: '撞到積木車了', dive: '被俯衝的鴿子撞到了', bin: '撞到垃圾子車了', tide: '撞到巨浪了', beamV: '碰到直立的雷射了', beamL: '碰到低的雷射了', beamH: '碰到高的雷射了', claw: '撞到噩夢的爪子了', dream: '被噩夢抓到了' };
 
 /* ---------- 老大戰 ---------- */
 const FS = { capy: ['land', .6], octo: ['lane', .6], doc: ['can', .9], kid: ['horn', 1.6], robo: ['yarn', .6], dream: ['crack', .7] };
@@ -851,29 +866,38 @@ function dashZ(o) {
 // 每隻王的大招：a 先出，接著馬上出 b。wall 是跳不過也滑不過的東西（要換到沒有紅色的軌道），low 是安全軌道上要跳的東西，full 是整條路
 const SPECIAL = {
   pigeon: { tip: '大鴿子要俯衝了！\n躲開紅色的軌道', a: { wall: 'dive', by: 'dash', n: 1 } },
-  garbage: { tip: '垃圾子車要衝過來了！\n躲開紅色的軌道', a: { wall: 'bin', by: 'drop', low: 'bag' }, b: { full: 'bag' } },
-  dog: { tip: '裂縫要衝過來了！\n躲開紅色軌道，再準備跳', a: { wall: 'rift' }, b: { full: 'gap' } },
-  capy: { tip: '巨浪要衝過來了！\n躲開紅色軌道，再準備跳', a: { wall: 'tide', low: 'orange' }, b: { full: 'swell' } },
+  garbage: { tip: '垃圾子車要衝過來了！\n躲開紅色的軌道', a: { wall: 'bin', by: 'drop', low: 'bag' }, b: { full: 'bag', alt: 'arm' } },
+  dog: { tip: '柴犬老大要重踩地板！\n換軌道，再看要跳還是滑', a: { wall: 'rift' }, b: { full: 'bone', alt: 'disc' } },
+  capy: { tip: '巨浪要衝過來了！\n換軌道，再看要跳還是滑', a: { wall: 'tide', low: 'orange' }, b: { full: 'swell', alt: 'towel' } },
   octo: { tip: '觸手要衝過來了！\n換軌道，再準備滑行', a: { wall: 'tent', by: 'drop' }, b: { full: 'sweep' } },
   doc: { tip: '罐頭塔連衝兩次！\n躲開紅色的軌道', a: { wall: 'tower', by: 'drop', low: 'can' }, b: { wall: 'tower', by: 'drop' } },
   kid: { tip: '小車要連衝兩次！\n躲開積木車，再跳', a: { rc: true }, b: { rc: true } },
   robo: { tip: '直立雷射衝過來了！\n換軌道，再看高低', a: { wall: 'beamV' }, b: { full: 'beam' } },
-  dream: { tip: '爪子停一下會再撲！\n躲開紅色的軌道', a: { wall: 'claw', by: 'dash', low: 'gap' }, b: { wall: 'claw', by: 'dash' } }
+  dream: { tip: '爪子停一下會再撲！\n躲開紅色的軌道', a: { wall: 'claw', by: 'dash', low: 'shade' }, b: { wall: 'claw', by: 'dash' } }
 };
-const RIFT2 = 2;                     // 柴犬長裂縫的長度（幾台貨車長）
 function special(m, z, v, safe, from) {
   const b = S.b;
   if (m.rc) { rcs([0, 1, 2], z, v, safe); return 'low'; }
   if (m.full) {
-    if (m.full === 'gap') return gapAt(1, z, true), 'low'; if (m.full === 'bag') { for (const l of [0, 1, 2]) put('bag', l, z, from); return 'low'; }
+    if (m.alt && Math.random() < .5) return put(m.alt, 1, z, { full: true }), 'duck';
+    if (m.full === 'bag') { for (const l of [0, 1, 2]) put('bag', l, z, from); return 'low'; }
     if (m.full === 'beam') { b.hi = Math.random() < .5; put(b.hi ? 'beamH' : 'beamL', 1, z, { full: true }); return b.hi ? 'duck' : 'low'; } put(m.full, 1, z, { full: true }); return m.full === 'sweep' ? 'duck' : 'low';
   }
-  let ls = [0, 1, 2].filter(l => l !== safe); if (m.n) ls = [ls.includes(S.lane) ? S.lane : rnd(ls)]; dashers(ls.map(l => [l, m.wall]), z, v, m.by === 'drop' ? { drop: 1 } : m.wall === 'rift' ? { len: TL * RIFT2 } : {});
-  if (m.low === 'gap') gapAt(safe, z); else if (m.low) { const roll = m.low === 'can' || m.low === 'orange'; put(m.low, safe, roll ? z * (v + 4) / v : z, roll ? { vz: 4 } : from); }; return m.low ? 'low' : 'none';
+  if (m.wall === 'rift') return quake([0, 1, 2].filter(l => l !== safe), z, v), 'none'; let ls = [0, 1, 2].filter(l => l !== safe); if (m.n) ls = [ls.includes(S.lane) ? S.lane : rnd(ls)]; dashers(ls.map(l => [l, m.wall]), z, v, m.by === 'drop' ? { drop: 1 } : {});
+  if (m.low) { const roll = m.low === 'can' || m.low === 'orange'; put(m.low, safe, roll ? z * (v + 4) / v : z, roll ? { vz: 4 } : from); }; return m.low ? 'low' : 'none';
 }
 function rcs(ls, z, v, safe = -1) {      // 有 safe 時，其他軌道是跳不過的積木車
   dashers(ls.map(l => [l, safe < 0 || l === safe ? 'rc' : 'rcx']), z, v);
   if (S.b.wave === 1) sign('閃驚嘆號＝馬上再衝一次！\n矮的用跳的，高的要換軌道', 3000);
+}
+// 柴犬老大重踩：先亮紅色軌道，牠跳起來落地的那一刻，地板從牠腳下一路裂到玩家面前。裂縫後端固定在路上，只有前端往前衝
+const QUAKE = { go: .85, mad: .74, from: 32 };
+function quake(ls, z, v) { const go = S.b.mad ? QUAKE.mad : QUAKE.go; ls.forEach((l, i) => put('rift', l, -QUAKE.from, { grow: 2, D: S.dist - z, v0: v, go, lead: !i, len: TL })); sfx('ui', .9, 1.7); sfx('ui', .9, 1.7, .16); sfx('bark', 1, .6, .05); S.b.tx = 0; }
+function growStep(o) {
+  const q = (o.D - S.dist) / o.v0, u = QUAKE.from; if (q > o.go) { o.z = -u; o.len = .1; return; }
+  if (o.grow === 2) { o.grow = 3; o.at = S.dist; if (o.lead) { sfx('crack', 1.1); sfx('thud', 1, .6); S.shake = Math.max(S.shake, .4); burst(S.b.x, .3, -u + 1, 26, '#a59d92', 2.4); } }
+  o.z = q < 0 ? -q * o.v0 : -u * q / o.go; o.len = Math.max(.1, o.z + u - (S.dist - o.at));
+  const n = clamp(Math.ceil(o.len / TL), 1, NV.rift); if (n !== o.n) { o.n = n; o.m.scale.z = 1; give(o); o.m = take('rift', n - 1); }
 }
 function dashers(ls, z, v, extra) {
   const b = S.b, go = (b.mad ? DASH.mad : DASH.go) + Math.random() * .1; ls.forEach(([l, k], i) => { const o = put(k, l, z, { dash: 1, D: S.dist - z, v0: v, go, lead: !i, ...extra }); o.z = dashZ(o); if (!extra) Object.assign(o, { fx: b.x, fz: b.z - o.z, fly: .3 }); });
@@ -881,9 +905,9 @@ function dashers(ls, z, v, extra) {
 // 一般招式：從王身邊出發，越來越快衝向玩家；到達的時間跟以前一樣，所以一定躲得掉
 const RUSH = 1.7;
 function rushZ(o) { const q = (o.D - S.dist) / o.v0, Q = o.Z0 / o.v0; return q < 0 ? -q * o.Z0 * RUSH / Q : -o.Z0 * (1 - Math.max(0, 1 - q / Q) ** RUSH); }
-function rushAll(from, z, v) { for (const o of S.obs) if (!from.has(o) && !o.dash && o.kind !== 'yarn') { if (o.fly > 0) o.fz = S.b.z - z; Object.assign(o, { rush: 1, z, D: S.dist - z, v0: v, Z0: -z, vz: 0 }); } }
-const CRACK = new Set(['gap', 'rift']); let trail = 0;
-function crackle(dt) { trail -= dt; if (trail > 0) return; trail = .035; for (const o of S.obs) if (CRACK.has(o.kind) && (o.rush || o.dash === 3) && o.z > -30 && o.z < 1) { burst(o.full ? (Math.random() * 3 - 1.5) * 2 : LX[o.lane] + (Math.random() - .5) * 1.4, .1, o.z + .9, 2, Math.random() < .5 ? '#6b6660' : '#a59d92', .8); S.shake = Math.max(S.shake, .05); } }      // 裂縫衝過來時，前面的地板一路碎開
+function rushAll(from, z, v) { for (const o of S.obs) if (!from.has(o) && !o.dash && !o.grow && o.kind !== 'yarn') { if (o.fly > 0) o.fz = S.b.z - z; Object.assign(o, { rush: 1, z, D: S.dist - z, v0: v, Z0: -z, vz: 0 }); } }
+let trail = 0;
+function crackle(dt) { trail -= dt; if (trail > 0) return; trail = .035; for (const o of S.obs) if (o.grow === 3 && o.z > -30 && o.z < 1) { burst(o.full ? (Math.random() * 3 - 1.5) * 2 : LX[o.lane] + (Math.random() - .5) * 1.4, .1, o.z + .9, 2, Math.random() < .5 ? '#6b6660' : '#a59d92', .8); S.shake = Math.max(S.shake, .05); } }      // 裂縫衝過來時，前面的地板一路碎開
 function dashStep(o) {
   const q = (o.D - S.dist) / o.v0, p = o.dash; o.z = dashZ(o); o.dash = q > DASH.stop ? 1 : q > o.go ? 2 : 3; if (o.dash === p) return;
   if (o.dash === 2 && o.lead) { sfx('ui', .9, 1.7); sfx('ui', .9, 1.7, .16); } if (o.dash === 3) { burst(LX[o.lane], .25, o.z - 1, 7, '#d8d4cc', .7); if (o.lead) { sfx('turn', 1, 1.5); S.shake = Math.max(S.shake, .1); } }
@@ -895,7 +919,7 @@ const warns = Array.from({ length: 9 }, () => {        // 地上的紅色跑道�
   g.add(s, k); g.visible = false; g.userData = { s, k }; near.add(g); return g;
 });
 function showWarns(t) {
-  let n = 0; for (const o of S.obs) if (o.dash === 2 && n < warns.length) { const g = warns[n++], { s, k } = g.userData, h = -o.z; g.visible = true; g.position.x = LX[o.lane]; s.scale.z = h; s.position.z = -h / 2; k.position.set(0, (o.kind === 'rift' ? 1 : WALL.has(o.kind) ? 3.1 : 1.6) + .16 * Math.abs(Math.sin(t * 16)), o.z); }
+  let n = 0; for (const o of S.obs) if ((o.dash === 2 || o.grow && o.z < -1) && n < warns.length) { const g = warns[n++], { s, k } = g.userData, h = -o.z; g.visible = true; g.position.x = LX[o.lane]; s.scale.z = h; s.position.z = -h / 2; k.visible = o.grow !== 3; k.position.set(0, (o.kind === 'rift' ? 1 : WALL.has(o.kind) ? 3.1 : 1.6) + .16 * Math.abs(Math.sin(t * 16)), o.z); }
   warnM.opacity = .3 + .18 * Math.sin(t * 26); for (; n < warns.length; n++) warns[n].visible = false;
 }
 function trick(b, z, v, safe, from) {       // 每隻王的招式不一樣；safe 那條一定過得去
@@ -905,28 +929,31 @@ function trick(b, z, v, safe, from) {       // 每隻王的招式不一樣；saf
     if (k === 'octo') return put('sweep', 1, z, { full: true }), 'duck';
     if (k === 'kid') { rcs([0, 1, 2], z, v); return 'low'; }
     if (k === 'robo') { b.hi = Math.random() < .75 ? !b.hi : b.hi; put(b.hi ? 'beamH' : 'beamL', 1, z, { full: true }); return b.hi ? 'duck' : 'low'; }
-    if (Math.random() < .5) return gapAt(1, z, true), 'low'; return put('sweep', 1, z, { full: true }), 'duck';
+    if (Math.random() < .5) { for (const l of [0, 1, 2]) put('shade', l, z, from); return 'low'; } return put('sweep', 1, z, { full: true }), 'duck';
   }
   const same = Math.random() < RAGES[k].calm;
   if (k === 'capy') { other(l => put('orange', l, far(4), fz(4))); if (same) return put('orange', safe, far(4), fz(4)), 'low'; }
   if (k === 'octo') { other(l => put('tent', l, z)); if (same) return put('tako', safe, far(3), fz(3)), 'low'; if (b.wave % 5 === 4) ink(); }
   if (k === 'doc') { other(l => put('tower', l, z, from)); if (same) return put('can', safe, far(4), fz(4)), 'low'; }
   if (k === 'kid') { const c = Math.random() < .6; rcs([0, 1, 2].filter(l => c || l !== safe), z, v, safe); if (c) return 'low'; }
-  if (k === 'robo') other(l => put('low', l, z, from));
-  if (k === 'dream') { other(l => put('claw', l, z)); if (same) return gapAt(safe, z), 'low'; }
+  if (k === 'robo') { other(l => put('low', l, z, from)); if (b.wave % 3 === 2 && same) return put('low', safe, z, from), 'low'; }
+  if (k === 'dream') { other(l => put('claw', l, z)); if (same) return put('shade', safe, z, from), 'low'; }
   return 'none';
 }
 function ink() { const e = $('ink'); e.className = ''; void e.offsetWidth; e.className = 'on'; sfx('land', 1, .5); }
+const DUCKS = { garbage: 'arm', dog: 'disc', capy: 'towel', doc: 'lid', kid: 'plane' };      // 一般招式裡，要蹲下滑過去的
+const JUMPS = new Set(['low', 'bag', 'can', ...LOWS]);
 function wave() {
-  const b = S.b, v = S.speed, z = -v * 1.6 - 2, sp = SPECIAL[b.kind], row = b.then || (sp && b.wave % 3 === 2 ? sp.a : null), full = b.full = row ? !!row.full : Math.random() < (b.kind === 'dog' ? .24 : FULLP[b.kind] || 0), safe = full ? S.safe : pickSafe(), from = { fx: b.x, fz: b.z - z, fly: .34 }; let type = 'none'; b.wave++; b.then = row && row === sp.a ? sp.b : null; if (row && !b.told) { b.told = true; sign(sp.tip, 2600); }
-  const th = l => { const q = Math.random(); if (b.kind === 'pigeon') return q < .5 ? (put('bird', l, z, from), 'duck') : (put('low', l, z, from), 'low'); if (b.kind === 'garbage') return put('bag', l, z, from), 'low'; gapAt(l, z); return 'low'; };
-  const had = new Set(S.obs); if (row) type = special(row, z, v, safe, from); else if (S.ch === 3) type = trick(b, z, v, safe, from); else if (full) { gapAt(1, z, true); type = 'low'; } else {
+  const b = S.b, v = S.speed, z = -v * 1.6 - 2, sp = SPECIAL[b.kind], row = b.then || (sp && b.wave % 3 === 2 ? sp.a : null), duck = !row && Math.random() < .38 && DUCKS[b.kind], full = b.full = row ? !!row.full : duck || Math.random() < (b.kind === 'dog' ? .24 : FULLP[b.kind] || 0), safe = full ? S.safe : pickSafe(), from = { fx: b.x, fz: b.z - z, fly: .34 }; let type = 'none'; b.wave++; b.then = row && row === sp.a ? sp.b : null; if (row && !b.told) { b.told = true; sign(sp.tip, 2600); }
+  const th = l => { const q = Math.random(); if (b.kind === 'pigeon') return q < .5 ? (put('bird', l, z, from), 'duck') : (put('low', l, z, from), 'low'); if (b.kind === 'garbage') return put('bag', l, z, from), 'low'; put('pup', l, z, from); return 'low'; };
+  const had = new Set(S.obs); if (row) type = special(row, z, v, safe, from); else if (duck) { put(duck, 1, z, { full: true }); type = 'duck'; sfx('lane', .9, .8); if (!b.dk) { b.dk = 1; sign('這招太高，往下滑躲過去！', 1500); } } else if (S.ch === 3) type = trick(b, z, v, safe, from); else if (full) { put('bone', 1, z, { full: true }); type = 'low'; } else {
     if (Math.random() < RAGES[b.kind].calm) type = th(safe);
     for (let l = 0; l < 3; l++) if (l !== safe && Math.random() < RAGES[b.kind].side) { if (b.kind === 'garbage' && Math.random() < .35) put('can', l, z * (v + 4) / v, { vz: 4 }); else th(l); }
   }
-  rushAll(had, z, v); if (b.kind === 'dog') { S.shake = Math.max(S.shake, .22); sfx('crack'); } else sfx(b.kind === 'pigeon' ? 'flap' : FS[b.kind] ? FS[b.kind][0] : Math.random() < .5 ? 'bin' : 'can', .8);
-  const yarn = b.wave % 3 === 2; if (yarn) put('yarn', safe, z - v * .46, { up: 1, orb: b.kind === 'dream' }); else if (Math.random() < .5) fishLine(safe, z - v * .4, 3);
-  S.path.push({ d: S.dist - z, lane: safe, type, hold: yarn ? v * .56 : row?.wall === 'rift' ? 8 : 0 }); b.tx = LX[rnd([0, 1, 2])] * .6; const R = RAGES[b.kind]; b.next = R.rest - (1 - b.hp / foe().hp) * (S.ch ? .12 : .05);      // 血越少，攻擊越快
+  rushAll(had, z, v); if (b.kind === 'dog') { if (row?.wall !== 'rift') sfx('bark', .7, full ? .7 : 1.35); } else sfx(b.kind === 'pigeon' ? 'flap' : FS[b.kind] ? FS[b.kind][0] : Math.random() < .5 ? 'bin' : 'can', .8);
+  const kid = b.kind === 'kid', yarn = b.wave % (kid ? 2 : 3) === (kid ? 0 : 2), air = yarn && type !== 'none' ? type === 'low' ? 1 : 2 : 0, at = air && S.obs.some(o => !had.has(o) && (air === 1 ? JUMPS.has(o.kind) : HIGHS.has(o.kind) || o.kind === 'bird') && (o.full || o.lane === S.lane)) ? S.lane : safe; if (air) { S.safe = at; put('yarn', at, z - v * .06, { up: 1, air, orb: b.kind === 'dream' }); }      // 毛線球放在跳躍的最高點，玩家那條軌道跳得過就放那條
+  else if (yarn) put('yarn', safe, z - v * .46, { up: 1, orb: b.kind === 'dream' }); else if (Math.random() < .5) fishLine(safe, z - v * .4, 3);
+  S.path.push({ d: S.dist - z, lane: at, type, hold: yarn && !air ? v * .56 : row?.wall === 'rift' ? 17 : 0 }); b.tx = LX[rnd([0, 1, 2])] * .6; const R = RAGES[b.kind]; b.next = R.rest - (1 - b.hp / foe().hp) * (S.ch ? .12 : .05);      // 血越少，攻擊越快
   if (b.mad) b.next *= R.fast; b.co = !yarn && !b.co && Math.random() < (b.mad ? R.mad : R.combo); if (b.co) b.next = R.gap; if (b.then) { b.co = true; b.next = Math.max(.74, R.gap + .1); }
 }
 function stepBoss(dt) {
@@ -946,7 +973,7 @@ function step(dt) {
   if (!cur.inf) { while (S.next - S.sd < FAR && S.next < cur.J - 13) spawnRow(); const left = cur.J - S.sd; if (S.turn && left <= 0) turn(S.turn); else if (left < -2.7) return die('wall'); }
   else { if (!S.b && S.sd > 24) startBoss(); if (S.b) { stepBoss(dt); if (mode !== 'play') return; } for (const q of cur.cs) if (q.s + CL < S.sd - 34) { q.s = Math.max(...cur.cs.map(a => a.s)) + CL; q.c.position.z = -q.s - CL; } }
   const dx = LX[S.lane] - S.x; S.x += Math.sign(dx) * Math.min(Math.abs(dx), 14.5 * dt);
-  for (const o of S.obs) { if (o.dash) dashStep(o); else if (o.rush) o.z = rushZ(o); else o.z += mv + o.vz * dt; if (o.fly > 0) o.fly -= dt; } if (S.b) crackle(dt);
+  for (const o of S.obs) { if (o.dash) dashStep(o); else if (o.grow) growStep(o); else if (o.rush) o.z = rushZ(o); else o.z += mv + o.vz * dt; if (o.fly > 0) o.fly -= dt; } if (S.b) crackle(dt);
   const f = floorAt(S.x, S.y); if (!S.onRamp) S.jbuf -= dt; S.sbuf -= dt; S.slide -= dt;                              // 在斜坡上按跳：先記住，一到車頂就跳
   if (S.jbuf > 0 && !S.air && !S.onRamp) { S.air = true; S.v = JV; S.jbuf = 0; S.slide = 0; sfx('jump'); }
   if (S.sbuf > 0) { if (S.air) { S.v = Math.min(S.v, -15); S.sbuf = .1; } else { S.slide = TUNE.slideTime; S.sbuf = 0; sfx('slide'); } }
@@ -967,7 +994,7 @@ function step(dt) {
     else if (o.kind === 'gap') hit = (o.full || ax < .9) && Math.abs(o.z) < .95 && !S.air && S.y < .1;
     else if (o.kind === 'rift') hit = ax < .82 && o.z > -.2 && o.z - o.len < .2 && !S.air && S.y < .1;
     else if (WALL.has(o.kind)) hit = ax < .95 && Math.abs(o.z) < .7 && S.y < 2.6;
-    else if (o.kind === 'yarn') { if (!o.got && ax < 1.05 && Math.abs(o.z) < .9 && S.y < 2.2) { o.got = true; S.shots.push({ t: 0, x: S.x, m: take(o.orb ? 'orb' : 'yarn') }); sfx('yarn', .8, 1.5); sfx('throw', 1, 1, .08); } }
+    else if (o.kind === 'yarn') { if (!o.got && ax < 1.05 && Math.abs(o.z) < (o.air ? 1.3 : .9) && S.y < (o.air ? 4 : 2.2)) { o.got = true; S.shots.push({ t: 0, x: S.x, m: take(o.orb ? 'orb' : 'yarn') }); sfx('yarn', .8, 1.5); sfx('throw', 1, 1, .08); } }
     if (hit && side) { if (S.prev !== S.lane) S.lane = S.prev; else S.lane = clamp(o.lane + (S.x < LX[o.lane] ? -1 : 1), 0, 2); S.x += Math.sign(LX[S.lane] - S.x) * .15; if (!(S.bump > S.t)) { S.st -= 14; S.shake = .25; S.bump = S.t + .4; sfx('bump'); } hit = false; }
     if (hit && S.t < S.inv) { S.inv = Math.max(S.inv, S.t + .25); hit = false; }
     if (hit) return die(o.kind);
@@ -1153,7 +1180,7 @@ function show(t, dt) {
   const zs = cur.cs.map(q => -q.s - CL + LAMP + S.sd).filter(z => z < 5 && z > -45).sort((a, b) => b - a); lamps.forEach((l, i) => { const z = zs[i] ?? -60; l.position.set(-2.1, 5.3, z); l.intensity = now.night * 120 * clamp((z + 45) / 14, 0, 1); });
   for (const o of S.obs) {
     const k = o.fly > 0 ? o.fly / .34 : 0; o.m.position.set(mix(LX[o.lane], o.fx || 0, k), k * 3 + Math.sin(k * Math.PI) * 1.2, o.z + k * (o.fz || 0)); if (o.full) o.m.position.x = 0;
-    if (o.kind === 'auto') o.m.position.y += .012 * Math.sin(t * 21 + o.lane); else if (o.kind === 'scoot') o.m.position.x += .05 * Math.sin(t * 9); else if (o.kind === 'yarn') { o.m.position.y = .85 + .12 * Math.sin(t * 5); o.m.rotation.y = Math.sin(t * 3) * .5; } else if (o.kind === 'can') { o.m.position.y += .48; o.m.rotation.x = t * 14; } else if (o.kind === 'orange' || o.kind === 'tako') { o.m.position.y += .5; o.m.rotation.x = t * 11; } else if (o.dash) { const w = o.dash === 2; o.m.position.x += (w ? .1 : .04) * Math.sin(t * (w ? 60 : 24) + o.lane); o.m.rotation.x = w ? -.1 : o.dash === 3 ? .07 : 0; } else if (o.kind === 'tent') o.m.rotation.z = .1 * Math.sin(t * 4 + o.lane); else if (o.kind === 'claw' || o.kind === 'sweep') o.m.position.y += Math.max(0, (-o.z - 14) * .35); else if (o.kind === 'bird') { o.m.position.y += 1.45; o.m.rotation.y = Math.PI; const a = Math.sin(t * 22 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
+    if (o.kind === 'rift') { o.m.scale.z = o.grow ? o.len / (Math.max(1, o.n || 1) * TL) : 1; o.m.visible = o.grow !== 2; } else if (o.kind === 'pup' || o.kind === 'shade') { const a = t * 17 + o.lane * 2; o.m.position.y += Math.abs(Math.sin(a)) * .16; o.m.rotation.x = Math.sin(a) * .14; for (let i = 1; i < 5; i++) o.m.children[i].rotation.x = Math.sin(a + (i > 2 ? 2.4 : 0)) * .95; } else if (o.kind === 'disc' || o.kind === 'lid') { for (const [i, c] of o.m.children.entries()) { c.rotation.y = t * 15 + i; c.position.y = 1.5 + .07 * Math.sin(t * 7 + i * 2); } } else if (o.kind === 'plane') { for (const [i, c] of o.m.children.entries()) { c.rotation.z = .16 * Math.sin(t * 6 + i * 2); c.position.y = 1.5 + .07 * Math.sin(t * 8 + i); } } else if (o.kind === 'towel') o.m.rotation.x = .1 * Math.sin(t * 9); else if (o.kind === 'arm') o.m.position.x += .12 * Math.sin(t * 13); else if (o.kind === 'bone') { o.m.position.y += .5 + Math.abs(Math.sin(t * 9)) * .12; o.m.rotation.x = t * 12; } else if (o.kind === 'auto') o.m.position.y += .012 * Math.sin(t * 21 + o.lane); else if (o.kind === 'scoot') o.m.position.x += .05 * Math.sin(t * 9); else if (o.kind === 'yarn') { o.m.position.y = (o.air === 1 ? 1.95 : o.air ? .5 : .85) + .12 * Math.sin(t * 5); o.m.rotation.y = Math.sin(t * 3) * .5; } else if (o.kind === 'can') { o.m.position.y += .48; o.m.rotation.x = t * 14; } else if (o.kind === 'orange' || o.kind === 'tako') { o.m.position.y += .5; o.m.rotation.x = t * 11; } else if (o.dash) { const w = o.dash === 2; o.m.position.x += (w ? .1 : .04) * Math.sin(t * (w ? 60 : 24) + o.lane); o.m.rotation.x = w ? -.1 : o.dash === 3 ? .07 : 0; } else if (o.kind === 'tent') o.m.rotation.z = .1 * Math.sin(t * 4 + o.lane); else if (o.kind === 'claw' || o.kind === 'sweep') o.m.position.y += Math.max(0, (-o.z - 14) * .35); else if (o.kind === 'bird') { o.m.position.y += 1.45; o.m.rotation.y = Math.PI; const a = Math.sin(t * 22 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
   }
   for (const o of S.obs) if (o.rush && o.kind === 'bag') { o.m.position.y += Math.abs(Math.sin(t * 13 + o.lane)) * .3; o.m.rotation.z = Math.sin(t * 13 + o.lane) * .25; } else if (o.dash === 2 && (WALL.has(o.kind) && o.kind !== 'dive')) o.m.position.x += .07 * Math.sin(t * 55 + o.lane); 
   for (const o of S.obs) if (o.drop) { const q = (o.D - S.dist) / o.v0, k = clamp((q - DASH.stop) / .45, 0, 1); o.m.position.y += k * (2 - k) * 9; if (o.drop === 1 && k === 0) { o.drop = 2; burst(LX[o.lane], .2, o.z, 9, '#b9b4aa', .9); if (o.lead) { sfx('thud', .9); S.shake = Math.max(S.shake, .16); } } } else if (o.kind === 'dive') { o.m.position.y += o.dash === 3 ? .75 : 1.3 + .12 * Math.sin(t * 9); o.m.rotation.set(o.dash === 3 ? -.25 : 0, Math.PI, 0); const a = o.dash === 3 ? .75 : Math.sin(t * 20 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
@@ -1166,7 +1193,8 @@ function show(t, dt) {
   const still = ['title', 'pause', 'load', 'card'].includes(mode) || mode === 'over' && S.won; pose(catB, S.ph, still ? 'idle' : over ? 'air' : S.air ? 'air' : S.slide > 0 ? 'slide' : 'run', t); gear(t, dt, still); catB.G.visible = !(mode === 'play' && S.t < S.inv && S.t * 11 % 1 < .4);
   /* 柴犬：平常在後面追，第三章變成老大 */
   const b = S.b; dogB.G.rotation.y = 0; dogB.G.scale.setScalar(1.22);
-  if (b && b.kind === 'dog') { dogB.G.visible = true; dogB.G.scale.setScalar(5.6); const hop = Math.max(0, Math.sin(b.t * 4.4)) * 1.5; dogB.G.position.set(b.x, b.out ? 0 : hop, b.z); dogB.G.rotation.y = b.out ? Math.PI : b.hurt > 0 ? b.hurt * 11.4 : 0; pose(dogB, S.ph * .7, b.out ? 'idle' : hop > .2 ? 'air' : 'run', t); }
+  if (b && b.kind === 'dog') { dogB.G.visible = true; dogB.G.scale.setScalar(5.6); const o = S.obs.find(o => o.grow && o.lead), q = o ? (o.D - S.dist) / o.v0 - o.go : -9, slam = q > -.35, hop = slam ? (q > 0 && q < .55 ? Math.sin(q / .55 * Math.PI) * 5 : 0) : Math.max(0, Math.sin(b.t * 4.4)) * 1.5; dogB.G.position.set(b.x, b.out ? 0 : hop, b.z); dogB.G.rotation.y = Math.PI + (!b.out && b.hurt > 0 ? b.hurt * 11.4 : 0);      // 面向玩家
+     pose(dogB, S.ph * .7, b.out ? 'idle' : hop > .2 ? 'air' : 'run', t); }
   else { const tz = S.st < 45 && !still ? mix(1.1, 3.3, S.st / 45) : 9; S.dogZ = mix(S.dogZ, calmDead && over ? 1.15 : tz, .06); dogB.G.visible = S.dogZ < 8 && !still; S.dogX = mix(S.dogX ?? 0, over && calmDead ? S.x : S.x + (S.x > 1 ? -1.05 : 1.05), .07); let dy = S.y > 1 ? S.y : 0; for (const o of S.obs) if ((o.kind === 'low' || o.kind === 'gap') && (o.full || Math.abs(LX[o.lane] - S.dogX) < 1.5) && Math.abs(o.z - S.dogZ) < 2.4 || o.kind === 'rift' && Math.abs(LX[o.lane] - S.dogX) < 1.3 && o.z > S.dogZ - 2.4 && o.z - o.len < S.dogZ + 1) dy = Math.max(dy, 1.2); S.dogY = mix(S.dogY ?? 0, dy, .14); dogB.G.position.set(S.dogX, S.dogY, S.dogZ); if (dogB.G.visible) pose(dogB, S.ph * .95 + 1, S.dogY > .3 && S.y < 1 ? 'air' : over ? 'idle' : 'run', t); }
   fill.position.set(0, 4, 4);
   for (const k in foes) { const m = foes[k], on = !!b && b.kind === k && !still; m.visible = on; if (!on) continue;
@@ -1219,7 +1247,7 @@ $('snd').addEventListener('click', e => { mute = !mute; if (master) master.gain.
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); ac?.suspend(); } else { if (mode !== 'pause') ac?.resume(); sync(); } }); addEventListener('pagehide', () => pause(true)); addEventListener('storage', e => { if (/shop|run|best/.test(e.key || '')) sync(); }); addEventListener('blur', () => { if (!byTouch && !touch) pause(true); }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size);
 
 /* ================= 開場 ================= */
-Object.assign(NV, { rift: 7, swell: 1, orange: 1, tako: 1, sweep: 1, tent: 1, tower: 2, rc: 2, rcx: 1, dive: 1, bin: 1, tide: 1, beamV: 1, beamL: 1, beamH: 1, claw: 1, orb: 1, gap: 2, bag: 2, can: 1, yarn: 1, bird: 2, auto: 3 }); for (const k in NV) for (let i = 0; i < NV[k]; i++) { PR[k + i] = proto[k](i); pool[k + i] = []; }
+Object.assign(NV, { arm: 1, towel: 1, disc: 1, lid: 1, plane: 1, pup: 1, shade: 1, bone: 1, rift: 7, swell: 1, orange: 1, tako: 1, sweep: 1, tent: 1, tower: 2, rc: 2, rcx: 1, dive: 1, bin: 1, tide: 1, beamV: 1, beamL: 1, beamH: 1, claw: 1, orb: 1, gap: 2, bag: 2, can: 1, yarn: 1, bird: 2, auto: 3 }); for (const k in NV) for (let i = 0; i < NV[k]; i++) { PR[k + i] = proto[k](i); pool[k + i] = []; }
 $('purse').addEventListener('animationend', e => e.currentTarget.classList.remove('got')); Purse.load(); garb.scale.setScalar(1.55); scene.add(kingB, garb); sndUi(); size();
 (async () => {
   addEventListener('load', loadAudio); await title(); wake(); requestAnimationFrame(frame); if (document.readyState === 'complete') loadAudio();
