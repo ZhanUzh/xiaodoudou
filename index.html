@@ -720,7 +720,8 @@ function startBoss() {
   const c = foe(); S.b = { near: 0, kind: c.boss, hp: c.hp, z: -95, x: 0, tx: 0, wave: 0, next: 1.7, hurt: 0, t: 0, out: 0, tune: 2 }; S.obs = S.obs.filter(o => { if (o.z < -30) { give(o); return false; } return true; }); S.path = []; S.safe = S.lane; S.solid = [0, 0, 0]; S.clear = [0, 0, 0];
   sign(c.tip ? `難度 ${c.lv}　${c.bn}\n${c.tip}` : c.bn + '出現了！\n撿毛線球，貓會自動丟過去', 3400); sfx('gong'); sfx(FS[c.boss]?.[0] || { pigeon: 'flap', garbage: 'horn', dog: 'bark' }[c.boss], 1, FS[c.boss]?.[1] || (c.boss === 'dog' ? .7 : 1), .25); song();
 }
-const RAGE = { combo: .32, comboMad: .62, comboGap: .67, fast: .88, calm: .8 };   // 連招機率、生氣後的機率、連招間隔幾秒、生氣後加快多少、安全軌道也要動作的機率
+const RAGE = { combo: .37, comboMad: .68, comboGap: .645, fast: .84, calm: .85 };   // 連招機率、生氣後的機率、連招間隔幾秒、生氣後加快多少、安全軌道也要動作的機率
+const RDOG = { ...RAGE, combo: .3, comboMad: .55, comboGap: .7, fast: .9 };   // 柴犬老大是進無盡模式的門檻，節奏慢一點
 const FULLP = { capy: .4, octo: .36, kid: .3, robo: .8, dream: .4 };
 // 遙控車的二段衝刺：先衝到前面停住、亮警告，再加速衝過來。位置只看貓還要跑多遠，所以一定準時到
 const DASH = { stop: 1.05, go: .5, mad: .42, at: 15 };          // 到達前幾秒停住、幾秒前第二次衝刺（生氣後更晚才衝）、停在前面幾公尺
@@ -740,7 +741,7 @@ const SPECIAL = {
   robo: { tip: '直立雷射跳不過去！\n換軌道，再看高低', a: { wall: 'beamV' }, b: { full: 'beam' } },
   dream: { tip: '爪子停一下會再撲！\n躲開紅色的軌道', a: { wall: 'claw', by: 'dash', low: 'gap' }, b: { wall: 'claw', by: 'dash' } }
 };
-const RIFT2 = 2;                     // 柴犬長裂縫的長度（幾台貨車長）
+const RIFT2 = 1.5;                   // 柴犬長裂縫的長度（幾台貨車長）
 function special(m, z, v, safe, from) {
   const b = S.b, D = S.dist - z, w = { D, v0: v, warn: true };
   if (m.rc) { rcs([0, 1, 2], z, v, safe); return 'low'; }
@@ -802,7 +803,7 @@ function wave() {
   if (b.kind === 'dog') { S.shake = Math.max(S.shake, .22); sfx('crack'); } else sfx(b.kind === 'pigeon' ? 'flap' : FS[b.kind] ? FS[b.kind][0] : Math.random() < .5 ? 'bin' : 'can', .8);
   const yarn = b.wave % 3 === 2; if (yarn) put('yarn', safe, z - v * .46, { up: 1, orb: b.kind === 'dream' }); else if (Math.random() < .5) fishLine(safe, z - v * .4, 3);
   S.path.push({ d: S.dist - z, lane: safe, type, hold: yarn ? v * .56 : row?.wall === 'rift' ? TL * RIFT2 + 1.5 : 0 }); b.tx = LX[rnd([0, 1, 2])] * .6; b.next = S.ch < 3 ? 1.12 - S.ch * .07 - (1 - b.hp / foe().hp) * .2 : 1.05 - (foe().lv - 5) * .025 - (1 - b.hp / foe().hp) * .1;      // 血越少，攻擊越快
-  if (b.mad) b.next *= RAGE.fast; b.co = !yarn && !b.co && Math.random() < (b.mad ? RAGE.comboMad : RAGE.combo); if (b.co) b.next = RAGE.comboGap; if (b.then) { b.co = true; b.next = .74; }
+  const R = b.kind === 'dog' ? RDOG : RAGE; if (b.mad) b.next *= R.fast; b.co = !yarn && !b.co && Math.random() < (b.mad ? R.comboMad : R.combo); if (b.co) b.next = R.comboGap; if (b.then) { b.co = true; b.next = b.kind === 'dog' ? .92 : .74; }
 }
 function stepBoss(dt) {
   const b = S.b; b.t += dt; b.hurt -= dt;
