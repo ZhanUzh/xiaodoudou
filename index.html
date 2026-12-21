@@ -30,6 +30,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #hud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #score{font-weight:800;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 #best,#left{font-size:15px}
+#top1[hidden]{display:none!important}#top1{display:flex;align-items:center;gap:12px}.bf{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.bf svg,#hud .bf svg{width:24px;height:24px;fill:#ff9a2e;stroke:#7a3a00;stroke-width:1.2}
+#purse{padding:3px 12px 5px 9px;border-radius:12px;background:#0b1a2cb8;text-shadow:none;flex-wrap:wrap;width:min-content;min-width:78px}#purse[hidden]{display:none}#purse i{flex-basis:100%;height:4px;border-radius:2px;background:#ffffff40;overflow:hidden}#purse i b{display:block;height:100%;background:#ff9a2e}
+#purse.got{animation:got .7s;transform-origin:left}@keyframes got{30%{transform:scale(1.35);background:#e87400}}
+#shop{position:fixed;left:0;right:0;bottom:0;max-height:58%;display:flex;flex-direction:column;gap:10px;padding:14px 16px 18px;border-radius:22px 22px 0 0;background:#fff7e6;color:var(--ink)}#shop[hidden]{display:none}
+#shop header{display:flex;align-items:center;gap:14px}#shop h2{margin:0;font-size:26px;font-weight:800}#shop header button{margin-left:auto;min-height:44px;padding:4px 18px;background:var(--gold)}
+#tabs{display:flex;gap:8px}#tabs button{flex:1;min-height:44px;background:#f3e4c4;box-shadow:none}#tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+#goods{list-style:none;margin:0;padding:0;overflow:auto;touch-action:pan-y;display:grid;gap:6px}#goods li{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;border-radius:14px;border:2px solid transparent;cursor:pointer}#goods li:nth-child(odd){background:#f3e4c4}#goods li.sel{border-color:var(--ink)}
+#goods p{flex:1;margin:0;line-height:1.35;font-size:14px}#goods p b{display:block;font-size:17px;font-weight:800}#goods button{flex:none;min-width:104px;min-height:44px;padding:4px 12px;font-size:16px;background:var(--gold)}#goods button .bf{font-size:16px}#goods button .bf svg{width:20px;height:20px}#goods button.on{background:#fff}#goods button:disabled{background:#e4dccb;color:#5d584d;box-shadow:none;cursor:default}
+@media(min-aspect-ratio:1/1){#shop{left:auto;top:0;width:min(400px,54%);max-height:none;border-radius:22px 0 0 22px}}
 #sign{white-space:pre-line;position:fixed;left:50%;bottom:7%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;font-weight:800;font-size:24px;line-height:1.3;padding:8px 22px;border-radius:14px;background:#0b1a2cd0;pointer-events:none}
 #cap{position:fixed;left:50%;bottom:5%;transform:translateX(-50%);width:min(92vw,620px);padding:12px 20px 14px;border-radius:14px;background:#0b1a2cd9;pointer-events:none;text-align:center;line-height:1.55}
 #cap b{display:block;font-size:22px;font-weight:800;color:var(--gold)}#cap span{text-wrap:pretty}
@@ -64,7 +73,7 @@ h1{text-wrap:balance;font-size:clamp(34px,8.5vw,52px);line-height:1.05;margin:0 
 <body>
 <canvas id="cv" role="img" aria-label="小豆豆在巷弄裡奔跑的 3D 遊戲畫面"></canvas>
 <div id="hud">
-  <div><div id="score">0</div><div id="best">最高 0</div><div id="left"></div><div id="en" hidden><span>體力</span><div id="bar"><i></i></div></div></div>
+  <div><div id="top1"><div id="score">0</div><div id="purse" class="bf" aria-label="小蝴蝶"></div></div><div id="best">最高 0</div><div id="left"></div><div id="en" hidden><span>體力</span><div id="bar"><i></i></div></div></div>
   <button id="pause" aria-label="暫停" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <button id="snd" aria-label="關閉聲音"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path id="wave" d="M15.500 9.500q2 2.500 0 5M18 7q4 5 0 10"/></svg></button>
 </div>
@@ -82,6 +91,11 @@ h1{text-wrap:balance;font-size:clamp(34px,8.5vw,52px);line-height:1.05;margin:0 
   <div id="pick" hidden></div>
   <ul id="how" hidden><li>左右滑或 ← →：換軌道、路口轉彎</li><li>上滑或 ↑：跳</li><li>下滑或 ↓：滑行</li></ul>
 </div>
+<div id="shop" role="dialog" aria-modal="true" aria-labelledby="st" hidden>
+  <header><h2 id="st">商城</h2><span id="have" class="bf"></span><button id="leave">關閉</button></header>
+  <div id="tabs" role="tablist"></div>
+  <ul id="goods"></ul>
+</div>
 <div id="board" role="dialog" aria-modal="true" aria-labelledby="bt" hidden><div>
   <header><h2 id="bt">排行榜前 10 名</h2><button id="shut">關閉</button></header>
   <p id="bmsg" role="status"></p>
@@ -98,6 +112,18 @@ const TUNE = {
   gapEasy: .92, gapHard: .6,                 // 障礙間隔幾秒（越小越難）
   jumpHeight: 1.9, jumpTime: .64, slideTime: .62,
   fishPoints: 5, fishEnergy: 2.6, drainEasy: 4.6, drainHard: 8
+};
+/* 商城：每 300 分得到一隻小蝴蝶；cost 是要幾隻小蝴蝶才能換 */
+const PER = 300, SHOP = {
+  head: { name: '頭飾', list: [
+    { id: 'flower', name: '小黃花花圈', text: '分隔島上開的小黃花', cost: 2 }, { id: 'onion', name: '三星蔥髮夾', text: '宜蘭最好吃的蔥', cost: 3 },
+    { id: 'straw', name: '斗笠', text: '遮太陽也擋雨', cost: 5 }, { id: 'crown', name: '金色皇冠', text: '跑最遠的貓才戴得起', cost: 12 }] },
+  body: { name: '衣服', list: [
+    { id: 'bag', name: '小書包', text: '裡面都是小魚乾', cost: 4 }, { id: 'rain', name: '黃色小雨衣', text: '宜蘭下雨也不怕', cost: 6 },
+    { id: 'vest', name: '台灣花布背心', text: '紅底大花，阿嬤做的', cost: 8 }, { id: 'cape', name: '紅色小披風', text: '跑起來會飄', cost: 10 }] },
+  pet: { name: '守護神', list: [
+    { id: 'jingle', name: '小鈴鐺精靈', text: '附近的小魚會自動飛過來', cost: 12 }, { id: 'tudi', name: '小土地公', text: '體力掉得比較慢', cost: 14 },
+    { id: 'lucky', name: '招財貓', text: '每拿到兩隻小蝴蝶，多送一隻', cost: 16 }, { id: 'blue', name: '藍色大蝴蝶', text: '每趟幫你擋一次撞擊', cost: 20 }] }
 };
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -385,6 +411,86 @@ const collar = new T.Mesh(new T.TorusGeometry(.195, .026, 8, 24), new T.MeshStan
 { const x = -.066, y = .914; let z = -1; while (catSDF(x, y, z) > .004 && z < -.5) z += .002; const m = new T.Mesh(ball(.0145, 16), new T.MeshStandardMaterial({ color: '#17100e', roughness: .5 })); m.scale.z = .7; m.position.set(x, y, z - .006); m.name = 'mole'; catB.B.add(m); }
 scene.add(catB.G, dogB.G);
 const Q = new T.Matrix4(), Q2 = V();
+/* 商城的東西：第一次穿戴時才做模型 */
+const trunk = (x, y, z) => { const a = Math.abs(x); let d = cone(x, y, z, [0, .66, .32], [0, .63, -.2], .185, .185); d = sm(d, ell(a, y, z, [.09, .6, .33], [.12, .19, .2]), .06); return sm(d, cone(x, y, z, [0, .66, -.24], [0, .86, -.46], .165, .125), .08); };
+function coat(t, z0, z1, y0, col, mat, extra) { const g = nets((x, y, z) => { let d = Math.max(trunk(x, y, z) - t, z0 - z, z - z1, y0 - y); return extra ? sm(d, extra(x, y, z), .03) : d; }, col, [-.36, .38, -.56], [.36, 1.16, .66], .019), m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m; }
+const gold = new T.MeshStandardMaterial({ color: '#ffc62e', metalness: .85, roughness: .24, emissive: '#7a4a00', emissiveIntensity: .35 }), solid = (c, o) => new T.MeshStandardMaterial({ color: c, roughness: .6, ...o });
+function wings(shape, mats, k) { const G = new T.Group(); G.userData.w = [-1, 1].map(q => { const a = new T.Group(); shape.forEach((g, i) => { for (const e of i ? [-1, 1] : [0]) { const m = new T.Mesh(g, mats[i]); m.position.z = e * i * .004; a.add(m); } }); a.scale.set(q * k, k, k); G.add(a); return a; }); return G; }
+const wingShape = (k = 1) => { const s = new T.Shape(); s.moveTo(0, -.02); s.bezierCurveTo(.1 * k, .3 * k, .42 * k, .42 * k, .46 * k, .27 * k); s.bezierCurveTo(.48 * k, .1 * k, .3 * k, 0, .16 * k, -.02); s.bezierCurveTo(.36 * k, -.05 * k, .36 * k, -.26 * k, .25 * k, -.31 * k); s.bezierCurveTo(.12 * k, -.34 * k, .03, -.16 * k, 0, -.08); return new T.ShapeGeometry(s, 10); };
+const lathe = (a, n) => new T.LatheGeometry(a.map(p => new T.Vector2(...p)), n), ring = (a, b, m = 6, n = 28, arc = 6.2832) => new T.TorusGeometry(a, b, m, n, arc);
+const MAKE = {
+  flower() {
+    const B = new Batch(), N = 11; B.add('soft', ring(.212, .016, 8, 34).rotateX(Math.PI / 2), 0, 0, 0, '#4f8a35');
+    for (let i = 0; i < N; i++) { const a = i / N * 6.283, x = Math.cos(a) * .22, z = Math.sin(a) * .22; for (let k = 0; k < 6; k++) { const e = k / 6 * 6.283, u = Math.cos(e) * .036, v = Math.sin(e) * .036; B.add('soft', ball(.026, 8), x * 1.06 - Math.sin(a) * u, .012 + v, z * 1.06 + Math.cos(a) * u, '#ffd428'); } B.add('soft', ball(.02, 8), x * 1.16, .012, z * 1.16, '#e8791c'); B.add('soft', ball(.024, 7).scale(1, .5, 1.3), Math.cos(a + .28) * .225, -.01, Math.sin(a + .28) * .225, '#5fa341'); }
+    const G = B.build(); G.position.set(0, 1.1, -.52); G.rotation.set(.24, 0, 0); return G;
+  },
+  onion() {
+    const B = new Batch(); for (const [x, a] of [[-.022, .05], [.022, -.04], [0, .01]]) { B.add('soft', cyl(.02, .024, .2, 10), x, .02, 0, '#f7f6ea', 0, 0, a); B.add('soft', ball(.03, 10), x, -.085, 0, '#fffdf2'); B.add('soft', cyl(.017, .02, .1, 10), x * 1.1, .16, 0, '#b7d98a', 0, 0, a); }
+    for (const [x, a, h, c] of [[-.05, .3, .3, '#3f9a3c'], [-.015, .08, .36, '#57b04a'], [.03, -.17, .33, '#46a040'], [.065, -.42, .27, '#2f8636']]) B.add('soft', new T.ConeGeometry(.022, h, 8), x * 1.4, .2 + h / 2, 0, c, 0, 0, a);
+    for (let k = 0; k < 6; k++) B.add('soft', cyl(.003, .003, .06, 4), (k - 2.5) * .011, -.135, 0, '#e8dfc2', 0, 0, (k - 2.5) * .15); B.add('paint', rbox(.12, .045, .07, .015), 0, .07, 0, '#e2372f');
+    const G = B.build(); G.position.set(-.015, 1.19, -.5); G.rotation.set(.18, 0, 1.0); return G;
+  },
+  straw() {
+    const B = new Batch(); B.add('cloth', new T.ConeGeometry(.42, .27, 34, 1, true), 0, .135, 0, '#dcb56a'); for (let k = 1; k < 8; k++) B.add('soft', ring(.42 * k / 8 + .004, .0065, 5, 34).rotateX(Math.PI / 2), 0, .27 * (1 - k / 8), 0, k % 2 ? '#b98a42' : '#c99b50'); B.add('soft', ring(.42, .014, 6, 38).rotateX(Math.PI / 2), 0, 0, 0, '#9c7032'); B.add('soft', ball(.026, 10), 0, .27, 0, '#8a5f28');
+    const G = B.build(); G.position.set(0, 1.135, -.53); G.rotation.set(-.08, 0, 0); return G;
+  },
+  crown() {
+    const G = new T.Group(), add = (g, m, x, y, z) => { const e = new T.Mesh(g, m); e.position.set(x, y, z); e.castShadow = true; G.add(e); return e; }; add(new T.CylinderGeometry(.118, .108, .075, 30, 1, true), Object.assign(gold.clone(), { side: T.DoubleSide }), 0, 0, 0);
+    for (const y of [-.037, .037]) add(ring(y < 0 ? .109 : .118, .01, 8, 32).rotateX(Math.PI / 2), gold, 0, y, 0); const gem = ['#e0263c', '#2f7fe0', '#2fae5b'].map(c => solid(c, { roughness: .08, metalness: .2, emissive: c, emissiveIntensity: .35 }));
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, x = Math.cos(a), z = Math.sin(a); add(new T.ConeGeometry(.034, .1, 4), gold, x * .118, .085, z * .118).rotation.y = -a; add(ball(.017, 10), gold, x * .118, .142, z * .118); add(ball(.019, 10), gem[k % 3], x * .118, 0, z * .118); }
+    G.position.set(0, 1.215, -.52); G.rotation.set(-.1, 0, .05); return G;
+  },
+  bag() {
+    const B = new Batch(); B.add('paint', rbox(.27, .25, .3, .05), 0, 0, 0, '#f07f22'); B.add('paint', rbox(.29, .07, .32, .03), 0, .115, 0, '#d9640f'); B.add('paint', rbox(.2, .13, .06, .025), 0, -.03, .17, '#ffa04a'); B.add('soft', ring(.04, .011, 6, 14, Math.PI), 0, .15, 0, '#7a3a0c');
+    B.add('soft', ball(.03, 10).scale(1.5, 1, .5), 0, -.03, .205, '#fff7e6'); B.add('soft', new T.ConeGeometry(.022, .035, 3), .055, -.03, .205, '#fff7e6', 0, 0, Math.PI / 2);
+    for (const x of [-.1, .1]) B.add('soft', ring(.225, .02, 6, 26).rotateY(Math.PI / 2).scale(.8, 1, 1), x, -.31, -.1, '#7a3a0c'); const G = B.build(); G.position.set(0, .985, .1); G.rotation.x = -.04; return G;
+  },
+  rain() { const G = new T.Group(), Y = '#ffae00'; G.add(coat(.058, -.36, .5, .475, (x, y, z) => Math.abs(z - .1) < .022 ? '#f4f6f2' : y < .5 || z > .48 ? '#d98a00' : Y, new T.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .05 }), (x, y, z) => ell(x, y, z, [0, .9, -.3], [.17, .075, .1]))); for (const z of [-.12, .02, .18]) { const b = new T.Mesh(ball(.018, 10), solid('#2b6fb0')); b.position.set(0, .905, z); G.add(b); } return G; },
+  vest() {
+    const map = tex(512, 512, g => {
+      g.fillStyle = '#c4162a'; g.fillRect(0, 0, 512, 512); const R = rng(9), F = (x, y, k, c, d) => { for (const [u, v] of [[0, 0], [512, 0], [0, 512], [-512, 0], [0, -512]]) { g.save(); g.translate(x + u, y + v); for (let i = 0; i < 4; i++) { g.rotate(1.57); g.fillStyle = '#2f8f55'; g.beginPath(); g.ellipse(k * 1.12, 0, k * .5, k * .22, 0, 0, 7); g.fill(); } for (const [q, w, h] of [[8, 1, c], [7, .68, d], [5, .4, c]]) for (let i = 0; i < q; i++) { const a = i / q * 6.283; g.fillStyle = h; g.beginPath(); g.arc(Math.cos(a) * k * .55 * w, Math.sin(a) * k * .55 * w, k * .36 * w, 0, 7); g.fill(); } g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(0, 0, k * .16, 0, 7); g.fill(); g.restore(); } };
+      F(130, 130, 92, '#ff9fbe', '#fff0f4'); F(380, 380, 96, '#ffb6cb', '#fff6f8'); F(390, 120, 60, '#fff3e2', '#ffc7d6'); F(125, 385, 62, '#fff3e2', '#ffc7d6'); for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? '#ffd23f' : '#6fb8e8'; g.beginPath(); g.arc(R() * 512, R() * 512, 7, 0, 7); g.fill(); }
+    }); map.wrapS = map.wrapT = T.RepeatWrapping; const m = coat(.054, -.33, .26, .5, () => '#ffffff', new T.MeshStandardMaterial({ roughness: .85, map })), P = m.geometry.attributes.position, U = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { U[i * 2] = Math.atan2(P.getX(i), P.getY(i) - .55) * .62; U[i * 2 + 1] = P.getZ(i) * 2.3; } m.geometry.setAttribute('uv', new T.BufferAttribute(U, 2)); return m;
+  },
+  cape() {
+    const G = new T.Group(), g = new T.PlaneGeometry(1, 1, 10, 12), m = new T.Mesh(g, solid('#d3202e', { side: T.DoubleSide, roughness: .7 })); m.castShadow = true; m.frustumCulled = false; G.add(m); G.userData.g = g; const c = new T.Mesh(ring(.178, .022, 8, 28), solid('#a8121f')); c.position.set(0, .8, -.355); c.rotation.x = .72; const b = new T.Mesh(ball(.034, 14), gold); b.position.set(0, .69, -.5); G.add(c, b); return G;
+  },
+  jingle() {
+    const G = new T.Group(), B = new Batch(), b = new T.Mesh(lathe([[0, .2], [.06, .19], [.12, .13], [.15, .02], [.17, -.09], [.2, -.13], [.19, -.15], [0, -.15]].reverse(), 26), gold); b.castShadow = true; G.add(b);
+    for (const x of [-.06, .06]) { B.add('soft', ball(.02, 10), x, 0, .145, '#2a1a10'); B.add('soft', ball(.02, 8).scale(1.3, .7, .5), x * 1.6, -.045, .15, '#ff8f7a'); B.add('paint', ball(.045, 10).scale(1.4, .8, .7), x * .85, .225, 0, '#d8323a'); } B.add('soft', ring(.022, .006, 5, 12, Math.PI).rotateZ(Math.PI), 0, -.035, .163, '#2a1a10'); B.add('paint', ball(.045, 12), 0, -.17, 0, '#d8323a'); G.add(B.build(), glow('#ffb43a', 1.1));
+    const w = wings([wingShape(.62)], [solid('#fff6d8', { side: T.DoubleSide, transparent: true, opacity: .85, emissive: '#ffe9a8', emissiveIntensity: .4 })], 1); w.position.set(0, .04, -.1); G.add(w); G.userData.w = w.userData.w; return G;
+  },
+  tudi() {
+    const B = new Batch(), R = '#d8412f', Y = '#f7c437', K = '#f6cda6'; for (const [x, y, z, k] of [[-.17, -.27, 0, .11], [.17, -.27, 0, .11], [0, -.29, .06, .14], [-.07, -.28, -.08, .12], [.1, -.29, -.07, .11]]) B.add('soft', ball(k, 12).scale(1.2, .62, 1), x, y, z, '#ffffff');
+    B.add('soft', lathe([[0, -.24], [.18, -.24], [.15, -.1], [.09, .05], [0, .06]], 22), 0, 0, 0, R); B.add('soft', ring(.176, .016, 6, 26).rotateX(Math.PI / 2), 0, -.225, 0, Y); B.add('soft', ring(.137, .016, 6, 26).rotateX(Math.PI / 2), 0, -.07, 0, Y);
+    B.add('soft', ball(.125, 18), 0, .14, 0, K); for (const s of [-1, 1]) { B.add('soft', ball(.03, 10), s * .125, .13, 0, K); B.add('soft', ball(.014, 8), s * .045, .155, .115, '#2a1a10'); B.add('soft', ball(.022, 8).scale(1.5, .5, .6), s * .045, .195, .108, '#ffffff'); B.add('soft', ball(.022, 8).scale(1.2, .7, .5), s * .07, .115, .108, '#ff9a86'); B.add('soft', ball(.03, 8).scale(1.5, .7, .7), s * .04, .095, .13, '#ffffff'); B.add('soft', cyl(.045, .05, .15, 12), s * .17, -.03, .05, R, .7, 0, s * .5); B.add('soft', ball(.036, 10), s * .19, -.08, .12, K); } B.add('soft', ball(.022, 10), 0, .13, .128, '#f0b48c');
+    for (const [y, k] of [[.07, .085], [0, .07], [-.06, .045]]) B.add('soft', ball(k, 12).scale(1, 1, .6), 0, y, .1, '#ffffff'); B.add('paint', cyl(.115, .13, .09, 22), 0, .275, 0, Y); B.add('paint', rbox(.34, .035, .1, .015), 0, .31, -.02, R); B.add('paint', ball(.03, 10), 0, .28, .125, R);
+    B.add('soft', cyl(.012, .014, .52, 8), .2, -.02, .14, '#7d5531'); B.add('soft', ball(.035, 10), .2, .25, .14, '#8a5f36'); B.add('paint', ball(.05, 12).scale(1.5, .7, .8), -.19, -.06, .15, '#ffcf3a'); const G = B.build(); G.add(glow('#ffcf6a', 1.1)); return G;
+  },
+  lucky() {
+    const B = new Batch(), W = '#fffaf0'; B.add('paint', ball(.17, 20).scale(1, 1.05, .9), 0, -.13, 0, W); B.add('paint', ball(.16, 20).scale(1.12, .92, .95), 0, .11, .01, W); for (const s of [-1, 1]) { B.add('paint', new T.ConeGeometry(.06, .11, 14), s * .1, .255, 0, W, 0, 0, -s * .28); B.add('paint', new T.ConeGeometry(.034, .07, 12), s * .1, .25, .026, '#ff8f8f', 0, 0, -s * .28); B.add('soft', ring(.024, .006, 5, 12, Math.PI), s * .065, .115, .16, '#2a1a10', -.1); B.add('soft', ball(.02, 8).scale(1.3, .7, .5), s * .11, .075, .15, '#ff9f95'); B.add('paint', ball(.055, 12).scale(1, .7, 1.3), s * .09, -.27, .09, W); }
+    B.add('soft', ball(.014, 8), 0, .09, .168, '#e8657a'); B.add('paint', ball(.06, 12), .1, .2, .06, '#e8923a'); B.add('soft', ring(.13, .02, 8, 24).rotateX(Math.PI / 2), 0, -.02, .02, '#d8281c'); B.add('paint', ball(.034, 12), 0, -.045, .15, '#ffcf3a'); B.add('paint', cyl(.075, .075, .022, 20).rotateX(Math.PI / 2).scale(.8, 1.15, 1), .02, -.15, .17, '#ffcf3a'); B.add('paint', ball(.05, 12).scale(.9, 1.3, .9), .13, -.12, .11, W);
+    const G = B.build(), A = new Batch(); A.add('paint', cyl(.042, .05, .19, 14), 0, .09, 0, W); A.add('paint', ball(.056, 14), 0, .2, 0, W); A.add('soft', ball(.02, 8), 0, .2, .045, '#ff9f95'); const a = A.build(); a.position.set(-.16, -.06, .05); G.add(a, glow('#ffd36a', 1.1)); G.userData.arm = a; return G;
+  },
+  blue() {
+    const G = wings([wingShape(1), wingShape(.8), wingShape(.42)], ['#123a8c', '#2f8df0', '#a8ecff'].map((c, i) => solid(c, { side: T.DoubleSide, roughness: .4, emissive: ['#0c2a70', '#1a6fe0', '#6fd8ff'][i], emissiveIntensity: .7 })), .95), B = new Batch(); B.add('soft', cyl(.018, .01, .3, 8), 0, -.02, 0, '#141a30'); B.add('soft', ball(.03, 10), 0, .14, 0, '#141a30'); for (const s of [-1, 1]) { B.add('soft', cyl(.004, .004, .14, 5), s * .035, .21, 0, '#141a30', 0, 0, -s * .5); B.add('soft', ball(.012, 6), s * .07, .27, 0, '#9fe6ff'); } G.add(B.build(), glow('#3f9dff', 1.5)); return G;
+  }
+};
+function glow(c, k) { const B = new Batch(); B.add('halo', new T.PlaneGeometry(k, k), 0, 0, -.12, c); return B.build(false); }
+const made = {}, worn = { head: '', body: '', pet: '' };
+function dress(on) {                   // 換上 on 裡的東西，沒有的就拿掉
+  for (const k in worn) { const id = on[k] || ''; if (worn[k]) made[worn[k]].visible = false; worn[k] = id; if (id) { if (!made[id]) { made[id] = MAKE[id](); (k === 'pet' ? scene : catB.B).add(made[id]); } made[id].visible = true; } }
+}
+const petP = V(.8, 1.3, 0);
+function gear(t, dt, still) {          // 每一格更新：披風飄動、守護神跟著飛
+  if (worn.body === 'cape') {
+    const g = made.cape.userData.g, P = g.attributes.position; for (let j = 0, i = 0; j <= 12; j++) for (let q = 0; q <= 10; q++, i++) { const v = j / 12, u = q / 10 - .5, w = still ? mix(.3, .6, v) : mix(.3, .86, v), x = u * w, k = still ? .25 : 1; P.setXYZ(i, x, .925 - x * x * mix(2.6, still ? 1.1 : .5, v) + (still ? -.02 * v - .55 * Math.max(0, v - .72) ** 1.3 : .34 * Math.sin(v * 2.5) - .42 * v * v) + k * .055 * v * Math.sin(t * 12 - v * 6 + u * 2), -.33 + v * (still ? .86 : 1.15)); }
+    P.needsUpdate = true; g.computeVertexNormals();
+  }
+  const G = made[worn.pet]; if (!G) return; const front = mode === 'title' || mode === 'load', p = G.position; G.visible = worn.pet !== 'blue' || shield || front;
+  Q2.set(front ? -.62 : S.x + (S.x > 1 ? -.95 : .95), (front ? 1.02 : 1.45 + S.y * .7) + .07 * Math.sin(t * 2.6), front ? -.25 : .1); petP.lerp(Q2, front ? 1 : 1 - Math.exp(-dt * 6)); p.copy(petP); G.rotation.set(0, front ? Math.PI + .5 : (p.x - S.x) * -.3, .08 * Math.sin(t * 2.1)); G.scale.setScalar(front ? .8 : 1.05);
+  if (G.userData.w) { const a = Math.sin(t * (worn.pet === 'blue' ? 9 : 22)) * .75; G.userData.w[0].rotation.y = a; G.userData.w[1].rotation.y = -a; } if (G.userData.arm) G.userData.arm.rotation.x = .35 * Math.sin(t * 5);
+}
 function pose(b, ph, st, t) {      // st: run / air / slide / idle / dead
   const run = st === 'run' ? 1 : 0; b.B.position.y = run ? .035 + .05 * Math.sin(ph * 2 + .6) : st === 'slide' ? -.3 : 0; b.B.rotation.x = run ? .09 * Math.sin(ph + .4) : st === 'air' ? .16 : st === 'slide' ? .05 : 0; b.B.scale.y = st === 'slide' ? .86 : 1;
   for (const l of b.legs) {
@@ -457,6 +563,7 @@ const EB = [
   { lv: 8, boss: 'kid', bn: '小屁孩的遙控車', hp: 8, tune: 'b6', key: 2, tip: '小車會停一下，再衝第二次' },
   { lv: 9, boss: 'robo', bn: '掃地機器人王', hp: 9, tune: 'b7', key: 0, tip: '低的雷射用跳的，高的用滑的' },
   { lv: 10, boss: 'dream', bn: '噩夢追逐戰', hp: 10, tune: 'b8', key: 2, tip: '撿光球趕走噩夢，漏掉四顆就會被抓到' }];
+let shield = true;                    // 藍色大蝴蝶這一趟還能不能擋
 let round = 0, drill = false;        // 第幾隻王；練習時不計分
 const foe = () => S.ch < 3 ? CH[S.ch] : EB[round % EB.length], segsN = ch => ch < 3 ? CH[ch].segs : SEGS, thOf = ch => ch < 3 ? ch : round % 3;
 
@@ -662,7 +769,7 @@ function reset(ch = 0, boss = false) {
   if (S) clearShots();
   $('sign').hidden = true; if (S) S.obs.forEach(give); drop(old); const c0 = cur; cur = old = null; drop(c0); yaw = 0;
   const C0 = CH[ch] || { speed: 19 + Math.min(6, round * .8) }, th = thOf(ch), N = segsN(ch);
-  S = { ch, t: 0, dist: 0, sd: 0, turns: 0, turn: 0, speed: C0.speed + (boss ? 2 : 0), fish: 0, x: 0, lane: 1, prev: 1, y: 0, v: 0, air: false, slide: 0, jbuf: 0, sbuf: 0, st: 100, obs: [], fishes: [], shots: [], next: 42, safe: 1, solid: [0, 0, 0], clear: [0, 0, 0], path: [], rn: 0, tl: [-1, -1, -1], drv: [-1, -1, -1], ph: 0, sky: th, barked: false, deadAt: 0, shake: 0, dogZ: 9, b: null, fall: 0 };
+  S = { ch, t: 0, dist: 0, sd: 0, turns: 0, turn: 0, speed: C0.speed + (boss ? 2 : 0), fish: 0, x: 0, lane: 1, prev: 1, y: 0, v: 0, air: false, slide: 0, jbuf: 0, sbuf: 0, st: 100, obs: [], fishes: [], shots: [], next: 42, safe: 1, solid: [0, 0, 0], clear: [0, 0, 0], path: [], rn: 0, tl: [-1, -1, -1], drv: [-1, -1, -1], ph: 0, sky: th, barked: false, deadAt: 0, shake: 0, dogZ: 9, b: null, fall: 0, inv: 0 };
   cur = seg(th, new T.Matrix4(), true, boss); if (boss) S.turns = N; fillSeg(cur, !boss && N <= 1, th); $('ink').className = '';
   for (const o of [kingB, garb]) o.visible = false; bell.visible = ch === 3; island.on = ch === 0 && !boss; if (boss) startBoss();
 }
@@ -856,17 +963,35 @@ function step(dt) {
     else if (WALL.has(o.kind)) hit = ax < .95 && Math.abs(o.z) < .7 && S.y < 2.6;
     else if (o.kind === 'yarn') { if (!o.got && ax < 1.05 && Math.abs(o.z) < .9 && S.y < 2.2) { o.got = true; S.shots.push({ t: 0, x: S.x, m: take(o.orb ? 'orb' : 'yarn') }); sfx('yarn', .8, 1.5); sfx('throw', 1, 1, .08); } }
     if (hit && side) { if (S.prev !== S.lane) S.lane = S.prev; else S.lane = clamp(o.lane + (S.x < LX[o.lane] ? -1 : 1), 0, 2); S.x += Math.sign(LX[S.lane] - S.x) * .15; if (!(S.bump > S.t)) { S.st -= 14; S.shake = .25; S.bump = S.t + .4; sfx('bump'); } hit = false; }
+    if (hit && S.t < S.inv) { S.inv = Math.max(S.inv, S.t + .25); hit = false; }
     if (hit) return die(o.kind);
   }
   for (const h of S.shots) { h.t += dt / .5; if (h.t >= 1) { h.m.visible = false; near.remove(h.m); pool[h.m.userData.k].push(h.m); S.shots = S.shots.filter(q => q !== h); hitBoss(); } } S.shots = S.shots.filter(h => h.t < 1);
-  for (const q of S.fishes) { q.z += mv; if (!q.got && Math.abs(q.z) < .75 && Math.abs(q.x - S.x) < .95 && q.y > S.y - .5 && q.y < S.y + 1.7) { q.got = true; S.fish++; S.st = Math.min(100, S.st + TUNE.fishEnergy); munch(); } }
+  for (const q of S.fishes) { q.z += mv; if (worn.pet === 'jingle' && !q.got && q.z > -9 && q.z < 1.5) { const k = Math.min(1, dt * 11); q.x += (S.x - q.x) * k; q.y += (S.y + .6 - q.y) * k; } if (!q.got && Math.abs(q.z) < .75 && Math.abs(q.x - S.x) < .95 && q.y > S.y - .5 && q.y < S.y + 1.7) { q.got = true; S.fish++; S.st = Math.min(100, S.st + TUNE.fishEnergy); munch(); } }
   for (const o of S.obs) if (o.orb && !o.got && !o.lost && o.z > 1.5 && !S.b.out) { o.lost = true; if (++S.b.near >= 4) return die('dream'); sign(`漏掉光球，噩夢更靠近了（${S.b.near}／4）`, 1300); sfx('lose', .5, .7); }
   if (S.fishes.length > 8) S.fishes = S.fishes.filter(q => q.z < 5 && !q.got);
   S.obs = S.obs.filter(o => { if (o.z - (o.len || 0) > 12 || o.got) { give(o); return false; } return true; });
-  if (!S.b) { S.st -= dt * mix(TUNE.drainEasy, TUNE.drainHard, diff()) * (TUNE.chDrain[S.ch] || 1); if (S.st < 40 && !S.barked) { S.barked = true; sfx('bark'); sfx('bark', .9, 1, .3); } if (S.st > 55) S.barked = false; if (S.st <= 0) { S.st = 0; return die('dog'); } }
+  if (!S.b) { S.st -= dt * mix(TUNE.drainEasy, TUNE.drainHard, diff()) * (TUNE.chDrain[S.ch] || 1) * (worn.pet === 'tudi' ? .6 : 1); if (S.st < 40 && !S.barked) { S.barked = true; sfx('bark'); sfx('bark', .9, 1, .3); } if (S.st > 55) S.barked = false; if (S.st <= 0) { S.st = 0; return die('dog'); } }
 }
 
 /* ================= 介面與流程 ================= */
+const BF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.500 10C10 4 5 2.500 2.500 4.500 1 7 3 12 7 12.500 4 13.500 4 18 6.500 19.500 9.500 20.500 11.500 16 11.500 13zM12.500 10C14 4 19 2.500 21.500 4.500 23 7 21 12 17 12.500 20 13.500 20 18 17.500 19.500 14.500 20.500 12.500 16 12.500 13z"/></svg>';
+const Purse = {                      // 小蝴蝶存在玩家自己的裝置裡
+  b: 0, p: 0, n: 0, own: [], on: {}, run: 0, got: 0,
+  load() {
+    try {
+      const d = JSON.parse(store.get('cat3d-shop', '{}')), ok = (k, id) => SHOP[k].list.some(q => q.id === id), n = v => Math.max(0, Math.floor(+v || 0)); this.b = n(d.b); this.p = n(d.p) % PER; this.n = n(d.n);
+      this.own = (Array.isArray(d.own) ? d.own : []).filter(id => Object.keys(SHOP).some(k => ok(k, id))); for (const k in SHOP) if (ok(k, d.on?.[k]) && this.own.includes(d.on[k])) this.on[k] = d.on[k];
+    } catch {} dress(this.on); this.draw();
+  },
+  save() { store.set('cat3d-shop', JSON.stringify({ b: this.b, p: this.p, n: this.n, own: this.own, on: this.on })); },
+  start() { this.run = this.got = 0; shield = true; },
+  track(sc) {                        // 每多 300 分就飛來一隻，零頭留到下一趟
+    const d = sc - this.run; this.run = sc; if (d <= 0) return; this.p += d; let k = 0; while (this.p >= PER) { this.p -= PER; k++; if (this.on.pet === 'lucky' && ++this.n % 2 === 0) k++; } this.b += k; this.got += k; this.draw();
+    if (k) { this.save(); const e = $('purse'); e.classList.remove('got'); void e.offsetWidth; e.classList.add('got'); burst(S.x, S.y + 1.5, -.4, 16, '#ff9a2e', 1.2); sfx('yarn', .9, 1.9); sfx('ui', .8, 1.6, .1); }
+  },
+  draw() { const k = this.b + '|' + (this.p / 6 | 0); if (k === this.k) return; this.k = k; $('purse').innerHTML = `${BF}<span>${this.b}</span><i><b style="width:${this.p / PER * 100}%"></b></i>`; }
+};
 let signT0 = 0; function sign(t, ms = 2400) { $('sign').textContent = t; $('sign').hidden = mode === 'hold'; clearTimeout(signT0); signT0 = setTimeout(() => { $('sign').hidden = true; }, ms); }
 function hpUi() { const b = S.b, c = foe(); $('boss').hidden = !b || mode !== 'play'; if (b) $('boss').innerHTML = `<span>${c.lv ? '難度 ' + c.lv + '　' : ''}${c.bn}</span><b>${Array.from({ length: c.hp }, (_, i) => `<i style="width:${Math.min(34, 250 / c.hp | 0)}px" class="${i < b.hp ? 'on' : ''}"></i>`).join('')}</b>`; }
 let onGo = () => {}, intro = 1, busy = false, carry = 0; const wait = ms => new Promise(f => setTimeout(f, ms));
@@ -874,26 +999,31 @@ function story(c, ms) { $('cap').innerHTML = `<b>${c.name}</b><span>${c.text}</s
 function panel(t, m, go, f, m2) { $('ttl').textContent = t; $('msg').textContent = m; $('go').textContent = go; $('go').hidden = false; onGo = f; mode = m2; ui(); }
 function ui() {
   song(); const p = mode === 'play'; $('panel').hidden = p || busy; if (!p) $('cap').hidden = true; $('pause').hidden = $('en').hidden = !p; $('how').hidden = mode !== 'title'; $('best').textContent = '最高 ' + best; if (!p) $('sign').hidden = $('arrow').hidden = true; hpUi();
-  $('score').hidden = $('best').hidden = drill && mode !== 'title'; $('pick').hidden = !(mode === 'title' || mode === 'pause' || mode === 'over' && drill); $('pick').innerHTML = mode === 'title' ? '<button>練習王關</button><button data-top>排行榜</button>' : '<button>回主選單</button>'; Board.lead();
+  $('score').hidden = $('best').hidden = $('purse').hidden = drill && mode !== 'title'; $('pick').hidden = !(mode === 'title' || mode === 'pause' || mode === 'over' && drill); $('pick').innerHTML = mode === 'title' ? '<button data-shop>商城</button><button>練習王關</button><button data-top>排行榜</button>' : '<button>回主選單</button>'; Board.lead();
 }
 async function prep(ch) {          // 第一次進入新街區時才蓋房子
   const th = ch % 3, need = ch === 3 ? [0, 1, 2] : [th]; for (const k of need) if (!themes[k]) { const a = []; for (let i = 0; i < 4; i++) { a.push(street(101 + i * 37 + k * 1000, k)); if (mode === 'load') { $('msg').textContent = `正在佈置街道… ${(i + 1) * 25}%`; await new Promise(r => setTimeout(r)); } } themes[k] = a; }
 }
 function snap() { for (let i = 0; i < 50; i++) light(.5); bakeEnv(); envT = 0; const t = S.ch < 3 ? [S.ch] : [0, 1, 2]; if (!warmed.has(t.length > 1 ? 3 : t[0])) { warmed.add(t.length > 1 ? 3 : t[0]); warm(t); } }
 const warmed = new Set();
-async function title() { mode = 'load'; carry = round = 0; drill = false; await prep(0); reset(0); snap(); panel('小豆豆的流浪冒險', '吃小魚補體力，別被狗追上', '開始', () => { carry = round = 0; drill = false; goTo(0); }, 'title'); Board.link(true); }
+async function title() { mode = 'load'; carry = round = 0; drill = false; await prep(0); reset(0); snap(); panel('小豆豆的流浪冒險', '吃小魚補體力，別被狗追上', '開始', () => { carry = round = 0; drill = false; Purse.start(); goTo(0); }, 'title'); Board.link(true); }
 let lastB = -1; function practice() { let i; do i = Math.random() * 9 | 0; while (i === lastB); lastB = i; carry = 0; drill = true; round = Math.max(0, i - 3); goTo(Math.min(3, i), true); }      // 隨機一隻王，不連續重複
 async function home() { if (busy) return; busy = true; wake(); $('cover').className = 'on'; await wait(320); busy = false; await title(); $('cover').className = ''; }
 const again = () => { if (performance.now() - S.deadAt < 450) return; carry = 0; goTo(S.ch, true); };
 async function goTo(ch, boss = false) {            // 不停下來，直接接到下一章；3 是無盡模式
-  if (busy) return; busy = true; wake(); pre('m' + thOf(ch)); pre(ch < 3 ? 'b' + ch : EB[round % 6].tune); mode = 'go'; ui(); $('lead').hidden = true; $('cover').className = 'on'; await wait(360); mode = 'load';
+  if (busy) return; busy = true; wake(); pre('m' + thOf(ch)); pre(ch < 3 ? 'b' + ch : EB[round % 6].tune); mode = 'go'; ui(); $('lead').hidden = true; if (drill) shield = true; $('cover').className = 'on'; await wait(360); mode = 'load';
   await prep(ch); reset(ch, boss); snap(); if (!boss) S.next = ch === 0 ? 78 : 84; busy = false; intro = 1; play(); view(9, 0); cp.copy(ca); cl.copy(cb); if (!boss) { const n = EB[round % 6]; story(ch < 3 ? CH[ch] : round ? { name: `下一隻：${n.bn}`, text: `難度 ${n.lv}。${n.tip}。` } : FREE, ch === 3 && !round ? 8000 : 5500); } await wait(60); $('cover').className = ''; if (document.hidden) pause(true);
 }
 function play() { wake(); mode = 'play'; ui(); }
+function saved(w) {                    // 藍色大蝴蝶：每趟擋一次
+  if (worn.pet !== 'blue' || !shield || mode !== 'play') return false; shield = false; S.inv = S.t + 2; S.y = Math.max(0, S.y); if (w === 'wall') S.turn = cur.dirs[0]; if (w === 'dog') S.st = 70; if (w === 'dream') S.b.near = 1;
+  S.shake = .3; const p = made.blue.position; burst(p.x, p.y, p.z, 30, '#4fb0ff', 1.6); burst(S.x, S.y + .8, -.3, 24, '#a8ecff', 1.4); sfx('gong', .8, 1.9); sfx('yarn', 1, 1.3, .08); sign('大蝴蝶幫你擋下來了！', 1700); return true;
+}
 function die(w) {
-  mode = 'over'; S.deadAt = performance.now(); S.why = w; S.shake = .5; if (w === 'gap' || w === 'rift') { sfx('fall'); sfx('thud', .8, 1, .7); } else if (w === 'dream') { sfx('gong', 1, .6); } else if (w === 'dog') { sfx('bark'); sfx('bark', 1, .95, .3); } else { sfx('crash'); if (w === 'truck' || w === 'scoot' || w === 'auto' || w === 'can') sfx('metal', .8, 1, .04); } sfx('lose', .8, 1, .55); const sc = score(), rec = sc > best && !drill; if (rec) { best = sc; store.set('cat3d-best', best); }
+  if (saved(w)) return;
+  mode = 'over'; S.deadAt = performance.now(); S.why = w; S.shake = .5; if (w === 'gap' || w === 'rift') { sfx('fall'); sfx('thud', .8, 1, .7); } else if (w === 'dream') { sfx('gong', 1, .6); } else if (w === 'dog') { sfx('bark'); sfx('bark', 1, .95, .3); } else { sfx('crash'); if (w === 'truck' || w === 'scoot' || w === 'auto' || w === 'can') sfx('metal', .8, 1, .04); } sfx('lose', .8, 1, .55); const sc = score(); if (!drill) { Purse.track(sc); Purse.save(); } const rec = sc > best && !drill; if (rec) { best = sc; store.set('cat3d-best', best); }
   if (drill) return panel(FAIL[w], `${foe().bn}還剩 ${S.b.hp} 格血`, '重新', again, 'over');
-  Board.offer(sc); finish(sc); panel(FAIL[w], `${rec ? '新紀錄！' : ''}${sc.toLocaleString()} 分`, '繼續', () => { if (performance.now() - S.deadAt > 450) skip?.(); }, 'over');
+  Board.offer(sc); finish(sc); panel(FAIL[w], `${rec ? '新紀錄！' : ''}${sc.toLocaleString()} 分，${Purse.got ? `收集到 ${Purse.got} 隻小蝴蝶` : `再 ${PER - Purse.p} 分就有一隻小蝴蝶`}`, '繼續', () => { if (performance.now() - S.deadAt > 450) skip?.(); }, 'over');
 }
 let skip = null; async function finish(sc) {        // 正式模式結束：進前 10 名就跳出輸入名字的畫面，沒有就回主選單
   const run = S; await Promise.all([Promise.race([wait(2200), new Promise(ok => { skip = ok; })]), FB && Board.can ? Promise.race([Board.pull(), wait(5000)]) : 0]);
@@ -904,7 +1034,24 @@ function win() {
   const ch = S.ch; if (ch === 3) { S.dist += EB[round % 6].lv * 100; round++; } const sc = score(); if (sc > best && !drill) { best = sc; store.set('cat3d-best', best); }
   if (ch < 3) { round = 0; } carry = sc; goTo(Math.min(3, ch + 1));
 }
-let resume = null; function pause(on) { if (on && mode === 'play') { const f = onGo; panel('暫停中', '貓咪在原地等你', '繼續', () => pause(false), 'pause'); resume = f; ac?.suspend(); } else if (!on && mode === 'pause') { wake(); mode = 'play'; ui(); } }
+let resume = null; function pause(on) { if (on && mode === 'play') { Purse.save(); const f = onGo; panel('暫停中', '貓咪在原地等你', '繼續', () => pause(false), 'pause'); resume = f; ac?.suspend(); } else if (!on && mode === 'pause') { wake(); mode = 'play'; ui(); } }
+
+/* ================= 商城 ================= */
+const Shop = {
+  on: false, tab: 'head', try: '', ang: -.5,
+  show(on) { this.on = on; $('shop').hidden = !on; $('panel').hidden = on; $('top1').hidden = $('best').hidden = on; if (on) { this.try = Purse.on[this.tab] || ''; this.draw(); $('leave').focus({ preventScroll: true }); Board.lead(); } else { dress(Purse.on); ui(); } },
+  draw() {
+    $('have').innerHTML = `${BF}<span>${Purse.b}</span>`; $('tabs').innerHTML = Object.entries(SHOP).map(([k, v]) => `<button role="tab" data-k="${k}" aria-selected="${k === this.tab}">${v.name}</button>`).join('');
+    $('goods').innerHTML = SHOP[this.tab].list.map(q => { const own = Purse.own.includes(q.id), on = Purse.on[this.tab] === q.id, lack = q.cost - Purse.b, put = on ? '拿下' : { pet: '帶著走', body: '穿上', head: '戴上' }[this.tab]; return `<li data-id="${q.id}" class="${this.try === q.id ? 'sel' : ''}"><p><b>${q.name}</b>${q.text}</p><button class="${on ? 'on' : ''}" ${!own && lack > 0 ? 'disabled' : ''} aria-label="${own ? put : `用 ${q.cost} 隻小蝴蝶換`}${q.name}">${own ? put : `<span class="bf">${BF}${q.cost}</span>`}</button></li>`; }).join('');
+    dress({ ...Purse.on, pet: '', [this.tab]: this.try });      // 挑頭飾和衣服時，守護神先讓開
+  },
+  tap(e) {                           // 點商品是試穿，點按鈕才會換
+    const li = e.target.closest('li'), b = e.target.closest('button'), id = li?.dataset.id; if (!id) return; const q = SHOP[this.tab].list.find(x => x.id === id); this.try = id;
+    if (b && !b.disabled) { if (!Purse.own.includes(id)) { if (Purse.b < q.cost) return; Purse.b -= q.cost; Purse.own.push(id); Purse.on[this.tab] = id; sfx('win', .7); sfx('meow', .9, 1, .3); } else if (Purse.on[this.tab] === id) { delete Purse.on[this.tab]; this.try = ''; sfx('ui'); } else { Purse.on[this.tab] = id; sfx('meow', .8); } Purse.save(); Purse.draw(); } else sfx('ui', .7); this.draw();
+  }
+};
+$('leave').addEventListener('click', () => { sfx('ui'); Shop.show(false); }); $('goods').addEventListener('click', e => Shop.tap(e)); $('shop').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') Shop.show(false); });
+$('tabs').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; Shop.tab = k; Shop.try = Purse.on[k] || ''; sfx('ui'); Shop.draw(); $('goods').scrollTop = 0; });
 
 /* ================= 排行榜 ================= */
 const FB = {"apiKey": "AIzaSyAQJjtP4Tqr1WHcHIODUkp6JzogySGJIHw", "projectId": "xiaodoudou"};               // 公開網站用的 Firebase 設定（{ apiKey, projectId }），claude.ai 版是 null
@@ -937,7 +1084,7 @@ const Board = {                      // 每人一筆最高分；claude.ai 版用
   mine() { return this.rows?.find(q => q.id === this.uid); },
   rank(sc) { const m = this.mine(), n = (this.rows || []).filter(q => q.id !== this.uid && q.s >= sc).length; return this.can && this.rows && this.state === 'ok' && sc > 0 && n < 10 && !(m && m.s > sc) ? n + 1 : 0; },      // 這次的成績排第幾，沒進前 10 名是 0
   lead() {                           // 主選單左上角：前 3 名和自己的名次
-    const e = $('lead'), q = this.rows || [], me = q.findIndex(x => x.id === this.uid); e.hidden = mode !== 'title' || busy || this.state !== 'ok'; if (e.hidden) return; e.textContent = '';
+    const e = $('lead'), q = this.rows || [], me = q.findIndex(x => x.id === this.uid); e.hidden = mode !== 'title' || busy || Shop.on || this.state !== 'ok'; if (e.hidden) return; e.textContent = '';
     const row = (a, b, c) => { const d = document.createElement('span'); for (const [t, x] of [['b', a], ['i', b], ['b', c]]) { const k = document.createElement(t); k.textContent = x; d.append(k); } e.append(d); };
     q.slice(0, 3).forEach((x, i) => row(i + 1, String(x.n || '無名貓').slice(0, 10), x.s.toLocaleString())); if (!q.length) row('', '還沒有人上榜，當第一個吧', ''); else if (me > 2) row(me + 1, '你', q[me].s.toLocaleString()); else if (me >= 0) row('', `你目前第 ${me + 1} 名`, ''); else row('', q.length > 9 ? `${(q[9].s + 1).toLocaleString()} 分就能進前 10` : '你還沒上榜', '');
   },
@@ -974,7 +1121,8 @@ function light(dt) {
 }
 function view(dt, t) {
   const x = S.x, y = S.y; tall = innerHeight > innerWidth; ca.set(x * .72, 3.35 + y * .55, tall ? 6.9 : 5.7); cb.set(x * .82, 1.15 + y * .5, -5);
-  if (mode === 'title' || mode === 'load' || mode === 'card') { const a = -(calm ? .5 : .5 + .2 * Math.sin(t * .35)), d = tall ? 3.5 : 2.7; cp.set(Math.sin(a) * d, island.on ? 1.25 : 1.05, -Math.cos(a) * d); cl.set(0, (tall ? .25 : .34) + (island.on ? .2 : 0), -.1); }       // 從貓的左臉這一側拍，看得到痣
+  if (mode === 'title' || mode === 'load' || mode === 'card') { const a = -(calm ? .5 : .5 + .2 * Math.sin(t * .35)), d = tall ? 3.5 : 2.7; cp.set(Math.sin(a) * d, island.on ? 1.25 : 1.05, -Math.cos(a) * d); cl.set(0, (tall ? .25 : .34) + (island.on ? .2 : 0), -.1);
+    if (Shop.on) { Shop.ang += ((Shop.tab === 'body' ? -1.75 : -.5) - Shop.ang) * Math.min(1, dt * 4); const q = Shop.ang + .12 * Math.sin(t * .5), e = tall ? 3.3 : 2.9, w = tall ? 0 : Math.min(400, innerWidth * .54) / innerWidth * e * .52 * innerWidth / innerHeight, X = -Math.cos(q) * w, Z = -Math.sin(q) * w; cp.set(Math.sin(q) * e + X, 1.45, -Math.cos(q) * e + Z); cl.set(X, tall ? -.05 : .75, Z); } else Shop.ang = a; }       // 從貓的左臉這一側拍，看得到痣
   else { if (intro < 1) intro = Math.min(1, intro + dt * .9); const k = 1 - Math.exp(-dt * (intro < 1 ? 5.5 : 11)); cp.lerp(ca, k); cl.lerp(cb, k); }
   cam.position.copy(cp); if (S.shake > 0 && !calm) { S.shake -= dt; cam.position.x += Math.sin(t * 70) * S.shake * .25; cam.position.y += Math.cos(t * 83) * S.shake * .2; } cam.lookAt(cl);
 }
@@ -995,7 +1143,7 @@ function show(t, dt) {
   n = 0; for (const b of bits) { b.t -= dt; b.vy -= 9 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += (b.vz + (mode === 'play' ? S.speed * .5 : 0)) * dt; if (b.t > 0) { Q.makeScale(b.t * 2, b.t * 2, b.t * 2); Q.setPosition(b.x, b.y, b.z); bitM.setMatrixAt(n, Q); bitM.setColorAt(n++, b.c); } } while (bits[0] && bits[0].t <= 0) bits.shift(); bitM.count = n; bitM.instanceMatrix.needsUpdate = bitM.instanceColor.needsUpdate = true;
   const since = (performance.now() - S.deadAt) / 1000, over = mode === 'over' && !S.won, fell = over && (S.why === 'gap' || S.why === 'rift'), calmDead = S.why === 'dog' || S.why === 'dream'; island.visible = island.on && S.turns === 0 && S.sd < 60; island.position.z = S.sd; const up = island.visible ? .2 * clamp(1.6 - S.sd, 0, 1) : 0; catB.G.position.set(S.x, up + (fell ? S.y - Math.min(2.4, since * since * 14) : S.y), fell ? -.3 : 0); const d = clamp((LX[S.lane] - S.x) * .5, -.6, .6);
   catB.G.rotation.set(fell ? -Math.min(1, since * 3) : 0, mode === 'play' ? -d * .8 : 0, over && !calmDead && !fell ? Math.min(1.45, since * 6) : over ? 0 : -d * .35); if (over && !calmDead && !fell) catB.G.position.y += .16;
-  const still = ['title', 'pause', 'load', 'card'].includes(mode) || mode === 'over' && S.won; pose(catB, S.ph, still ? 'idle' : over ? 'air' : S.air ? 'air' : S.slide > 0 ? 'slide' : 'run', t);
+  const still = ['title', 'pause', 'load', 'card'].includes(mode) || mode === 'over' && S.won; pose(catB, S.ph, still ? 'idle' : over ? 'air' : S.air ? 'air' : S.slide > 0 ? 'slide' : 'run', t); gear(t, dt, still); catB.G.visible = !(mode === 'play' && S.t < S.inv && S.t * 11 % 1 < .4);
   /* 柴犬：平常在後面追，第三章變成老大 */
   const b = S.b; dogB.G.rotation.y = 0; dogB.G.scale.setScalar(1.22);
   if (b && b.kind === 'dog') { dogB.G.visible = true; dogB.G.scale.setScalar(5.6); const hop = Math.max(0, Math.sin(b.t * 4.4)) * 1.5; dogB.G.position.set(b.x, b.out ? 0 : hop, b.z); dogB.G.rotation.y = b.out ? Math.PI : b.hurt > 0 ? b.hurt * 11.4 : 0; pose(dogB, S.ph * .7, b.out ? 'idle' : hop > .2 ? 'air' : 'run', t); }
@@ -1013,7 +1161,7 @@ const DPR = window.devicePixelRatio || 1, PRmax = Math.min(DPR, touch ? 2.25 : 1
 let PRt = PRmax, was = null, avg = 1 / 60, calmT = 0, lastT = 0, shown = '', barV = -1;
 function size() { R3.setPixelRatio(PRt); R3.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerHeight > innerWidth ? 64 : 52; cam.updateProjectionMatrix(); }
 function hud() {
-  const s = score(), left = !S.b && !cur.inf ? Math.max(0, Math.round(((segsN(S.ch) - S.turns) * (5 * CL + 2 * HALF) - S.sd) / 10) * 10) : 0, k = s + '|' + left; if (k !== shown) { shown = k; $('score').textContent = s; $('left').textContent = left && mode === 'play' ? `${drill ? '練習中，' : ''}離${foe().bn}還有 ${left} 公尺` : drill && mode === 'play' ? '練習中，不計分' : ''; }
+  const s = score(); if (mode === 'play' && !drill) Purse.track(s); const left = !S.b && !cur.inf ? Math.max(0, Math.round(((segsN(S.ch) - S.turns) * (5 * CL + 2 * HALF) - S.sd) / 10) * 10) : 0, k = s + '|' + left; if (k !== shown) { shown = k; $('score').textContent = s; $('left').textContent = left && mode === 'play' ? `${drill ? '練習中，' : ''}離${foe().bn}還有 ${left} 公尺` : drill && mode === 'play' ? '練習中，不計分' : ''; }
   const st = Math.ceil(S.st); if (st !== barV) { barV = st; $('bar').firstElementChild.style.width = st + '%'; $('bar').classList.toggle('bad', st < 45); }
   const z = cur.J - S.sd, on = mode === 'play' && z < S.speed * 1.9 && z > -3 && !S.turn; if ($('arrow').hidden === on) { $('arrow').hidden = !on; if (on) { $('al').style.display = cur.dirs.includes(-1) ? '' : 'none'; $('ar').style.display = cur.dirs.includes(1) ? '' : 'none'; } }
 }
@@ -1032,19 +1180,19 @@ function frame(ms) {
 /* ================= 操作 ================= */
 const act = () => { if (mode !== 'play' && mode !== 'load' && !busy) { wake(); sfx(mode === 'title' ? 'meow' : 'ui'); onGo(); } };
 addEventListener('keydown', e => {
-  if (!$('board').hidden) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code; if (document.activeElement?.matches('#hud button,#pick button,#lead') && (c === 'Space' || c === 'Enter')) return;
+  if (!$('board').hidden || Shop.on) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const c = e.code; if (document.activeElement?.matches('#hud button,#pick button,#lead') && (c === 'Space' || c === 'Enter')) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(c)) e.preventDefault(); if (e.repeat) return;
   if (mode !== 'play') { if (c === 'Space' || c === 'Enter') { e.preventDefault(); act(); } return; }
   if (c === 'ArrowLeft' || c === 'KeyA') move(-1); else if (c === 'ArrowRight' || c === 'KeyD') move(1); else if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') jump(); else if (c === 'ArrowDown' || c === 'KeyS') slide(); else if (c === 'KeyP' || c === 'Escape') pause(true);
 });
 // 有些手機瀏覽器（LINE、FB 內建的）一碰畫面就送出 blur，所以用手指玩時只看 visibilitychange
 let byTouch = touch; addEventListener('pointerdown', e => { byTouch = e.pointerType === 'touch'; }, true); addEventListener('keydown', () => { byTouch = false; }, true);
-document.addEventListener('touchmove', e => { if (e.cancelable && !e.target.closest?.('#board')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.cancelable && !e.target.closest?.('#board,#goods')) e.preventDefault(); }, { passive: false });
 $('cv').addEventListener('touchstart', e => { if (mode === 'play' && e.cancelable) e.preventDefault(); }, { passive: false });      // 不讓 LINE 把下滑當成收起網頁
 let g0 = null; $('cv').addEventListener('pointerdown', e => { wake(); g0 = { x: e.clientX, y: e.clientY, done: false }; });
 addEventListener('pointermove', e => { if (!g0 || g0.done) return; const x = e.clientX - g0.x, y = e.clientY - g0.y; if (Math.max(Math.abs(x), Math.abs(y)) < 26) return; g0.done = true; if (Math.abs(x) > Math.abs(y)) move(Math.sign(x)); else y < 0 ? jump() : slide(); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { g0 = null; });
-$('go').addEventListener('click', e => { e.currentTarget.blur(); act(); }); $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; b.blur(); sfx('ui'); if ('top' in b.dataset) Board.show(true); else if (mode === 'title') practice(); else if (mode === 'over' || mode === 'pause') home(); });
+$('go').addEventListener('click', e => { e.currentTarget.blur(); act(); }); $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; b.blur(); sfx('ui'); if ('top' in b.dataset) Board.show(true); else if ('shop' in b.dataset) Shop.show(true); else if (mode === 'title') practice(); else if (mode === 'over' || mode === 'pause') home(); });
 $('pause').addEventListener('click', e => { e.currentTarget.blur(); pause(true); });
 function sndUi() { $('wave').style.display = mute ? 'none' : ''; $('snd').setAttribute('aria-label', mute ? '開啟聲音' : '關閉聲音'); }
 $('snd').addEventListener('click', e => { mute = !mute; if (master) master.gain.value = mute ? 0 : 1; sndUi(); wake(); sfx('ui'); e.currentTarget.blur(); });
@@ -1052,7 +1200,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 
 /* ================= 開場 ================= */
 Object.assign(NV, { rift: 7, swell: 1, orange: 1, tako: 1, sweep: 1, tent: 1, tower: 2, rc: 2, rcx: 1, dive: 1, bin: 1, tide: 1, beamV: 1, beamL: 1, beamH: 1, claw: 1, orb: 1, gap: 2, bag: 2, can: 1, yarn: 1, bird: 2, auto: 3 }); for (const k in NV) for (let i = 0; i < NV[k]; i++) { PR[k + i] = proto[k](i); pool[k + i] = []; }
-garb.scale.setScalar(1.55); scene.add(kingB, garb); sndUi(); size();
+$('purse').addEventListener('animationend', e => e.currentTarget.classList.remove('got')); Purse.load(); garb.scale.setScalar(1.55); scene.add(kingB, garb); sndUi(); size();
 (async () => {
   addEventListener('load', loadAudio); await title(); wake(); requestAnimationFrame(frame); if (document.readyState === 'complete') loadAudio();
   try { await document.fonts.load('800 90px "Chiron GoRound TC"', VS.concat(HS).map(a => a[0]).join('')); drawSigns(signT.image.getContext('2d')); signT.needsUpdate = true; } catch {}
