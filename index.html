@@ -103,6 +103,7 @@ h1{text-wrap:balance;font-size:clamp(34px,8.5vw,52px);line-height:1.05;margin:0 
   <form id="nameForm" hidden><label for="nick">排行榜上的名字（大家都看得到，建議用暱稱）</label><div><input id="nick" maxlength="10" autocomplete="off" placeholder="例如：豆豆粉絲"><button>儲存</button></div></form>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
 <script>
 /* ---------- 可以自己調的數字 ---------- */
 const TUNE = {
@@ -621,7 +622,7 @@ proto.disc = () => trio((B, x) => { const c = x < 0 ? '#ff4d5e' : x ? '#2f8fe0' 
 proto.lid = () => trio(B => { B.add('metal', cyl(.88, .88, .07, 36), 0, 0, 0, '#dfe5e8'); for (const q of [.86, .6, .34]) B.add('metal', new T.TorusGeometry(q, .035, 6, 36).rotateX(Math.PI / 2), 0, .04, 0, '#aab3b8'); B.add('metal', rbox(.26, .05, .5, .02), .3, .09, 0, '#ffcf3f'); });
 proto.plane = () => trio((B, x) => { const c = x < 0 ? '#2f7fd0' : x ? '#2f9f62' : '#e23b2e'; B.add('paint', ball(.24, 16).scale(.9, .85, 2.7), 0, 0, 0, c); B.add('paint', rbox(1.75, .07, .42, .03), 0, .06, .1, '#ffd23f'); B.add('paint', rbox(.72, .06, .24, .02), 0, .04, -.55, '#ffd23f'); B.add('paint', rbox(.06, .34, .24, .02), 0, .2, -.56, c); B.add('metal', ball(.13, 12), 0, .17, .16, '#bfe8ff'); B.add('soft', cyl(.36, .36, .025, 24).rotateX(Math.PI / 2), 0, 0, .68, '#5b636b'); B.add('soft', ball(.08, 10), 0, 0, .72, '#fff'); });
 /* ---------- 老大 ---------- */
-const kingB = makeBird(true); kingB.scale.setScalar(6.6); kingB.rotation.y = Math.PI;       // 面向玩家
+const kingB = makeBird(true); kingB.scale.setScalar(7.8); kingB.rotation.y = Math.PI;       // 面向玩家
 const garb = (() => {
   const B = new Batch(); B.add('paint', rbox(3.1, 2.7, 5, .18), 0, 2.15, -3, '#f0c02e'); B.add('paint', rbox(3.2, 2.3, 1, .16), 0, 1.75, -.3, '#e0ad1e'); B.add('soft', box(2.5, .95, .1), 0, 1.3, .2, '#17181b');
   for (let k = 0; k < 6; k++) B.add('matte', new T.ConeGeometry(.17, .34, 4), -1.04 + k * .416, 1.66, .28, '#f4f1e6', Math.PI); for (let k = 0; k < 5; k++) B.add('matte', new T.ConeGeometry(.17, .3, 4), -.84 + k * .42, .96, .28, '#f4f1e6');
@@ -841,7 +842,7 @@ const FAIL = { truck: '撞到貨車了', low: '撞到障礙物了', duck: '撞�
 /* ---------- 老大戰 ---------- */
 const FS = { capy: ['land', .6], octo: ['lane', .6], doc: ['can', .9], kid: ['horn', 1.6], robo: ['yarn', .6], dream: ['crack', .7] };
 function startBoss() {
-  const c = foe(); S.b = { near: 0, kind: c.boss, hp: c.hp, z: -95, x: 0, tx: 0, wave: 0, next: 1.7, hurt: 0, t: 0, out: 0, tune: 2 }; S.obs = S.obs.filter(o => { if (o.z < -30) { give(o); return false; } return true; }); S.path = []; S.safe = S.lane; S.solid = [0, 0, 0]; S.clear = [0, 0, 0];
+  const c = foe(); S.b = { near: 0, kind: c.boss, hp: c.hp, z: -110, x: 0, tx: 0, wave: 0, next: 1.7, hurt: 0, t: 0, out: 0, tune: 2 }; S.obs = S.obs.filter(o => { if (o.z < -30) { give(o); return false; } return true; }); S.path = []; S.safe = S.lane; S.solid = [0, 0, 0]; S.clear = [0, 0, 0];
   sign(c.tip ? `難度 ${c.lv}　${c.bn}\n${c.tip}` : c.bn + '出現了！\n撿毛線球，貓會自動丟過去', 3400); sfx('gong'); sfx(FS[c.boss]?.[0] || { pigeon: 'flap', garbage: 'horn', dog: 'bark' }[c.boss], 1, FS[c.boss]?.[1] || (c.boss === 'dog' ? .7 : 1), .25); song(); Run.mark(true);
 }
 // 每隻王的節奏，越後面越難。combo 連招機率、mad 生氣後的連招機率、gap 連招間隔幾秒、fast 生氣後加快多少、calm 安全軌道也要動作的機率、rest 兩波攻擊隔幾秒、side 其他軌道出現攻擊的機率
@@ -858,9 +859,10 @@ const RAGES = {
 };
 const FULLP = { capy: .4, octo: .36, kid: .3, robo: .8, dream: .4 };
 // 遙控車的二段衝刺：先衝到前面停住、亮警告，再加速衝過來。位置只看貓還要跑多遠，所以一定準時到
-const DASH = { stop: 1.05, go: .5, mad: .42, at: 15 };          // 到達前幾秒停住、幾秒前第二次衝刺（生氣後更晚才衝）、停在前面幾公尺
+const LEAD = 2.15;                    // 招式提早幾秒出發，王也站在那麼遠的地方
+const DASH = { stop: 1.4, go: .66, mad: .56, at: 20 };          // 到達前幾秒停住、幾秒前第二次衝刺（生氣後更晚才衝）、停在前面幾公尺
 function dashZ(o) {
-  const q = (o.D - S.dist) / o.v0, u = DASH.at; if (q >= DASH.stop) { const a = Math.min(1, (q - DASH.stop) / .55); return -(u + 1.5 + a * a * 15); }
+  const q = (o.D - S.dist) / o.v0, u = DASH.at; if (q >= DASH.stop) { const a = Math.min(1, (q - DASH.stop) / .7); return -(u + 1.5 + a * a * 24); }
   if (q >= o.go) return -(u + 1.5 * (q - o.go) / (DASH.stop - o.go)); const p = 1.4; return q < 0 ? -q * u * p / o.go : -u * (1 - (1 - q / o.go) ** p);
 }
 // 每隻王的大招：a 先出，接著馬上出 b。wall 是跳不過也滑不過的東西（要換到沒有紅色的軌道），low 是安全軌道上要跳的東西，full 是整條路
@@ -891,7 +893,7 @@ function rcs(ls, z, v, safe = -1) {      // 有 safe 時，其他軌道是跳不
   if (S.b.wave === 1) sign('閃驚嘆號＝馬上再衝一次！\n矮的用跳的，高的要換軌道', 3000);
 }
 // 柴犬老大重踩：先亮紅色軌道，牠跳起來落地的那一刻，地板從牠腳下一路裂到玩家面前。裂縫後端固定在路上，只有前端往前衝
-const QUAKE = { go: .85, mad: .74, from: 32 };
+const QUAKE = { go: 1.15, mad: 1, from: 45 };
 function quake(ls, z, v) { const go = S.b.mad ? QUAKE.mad : QUAKE.go; ls.forEach((l, i) => put('rift', l, -QUAKE.from, { grow: 2, D: S.dist - z, v0: v, go, lead: !i, len: TL })); sfx('ui', .9, 1.7); sfx('ui', .9, 1.7, .16); sfx('bark', 1, .6, .05); S.b.tx = 0; }
 function growStep(o) {
   const q = (o.D - S.dist) / o.v0, u = QUAKE.from; if (q > o.go) { o.z = -u; o.len = .1; return; }
@@ -900,14 +902,14 @@ function growStep(o) {
   const n = clamp(Math.ceil(o.len / TL), 1, NV.rift); if (n !== o.n) { o.n = n; o.m.scale.z = 1; give(o); o.m = take('rift', n - 1); }
 }
 function dashers(ls, z, v, extra) {
-  const b = S.b, go = (b.kind === 'dream' ? .62 : b.mad ? DASH.mad : DASH.go) + Math.random() * .1; ls.forEach(([l, k], i) => { const o = put(k, l, z, { dash: 1, D: S.dist - z, v0: v, go, lead: !i, ...extra }); o.z = dashZ(o); if (!extra) Object.assign(o, { fx: b.x, fz: b.z - o.z, fly: .3 }); });
+  const b = S.b, go = (b.kind === 'dream' ? .78 : b.mad ? DASH.mad : DASH.go) + Math.random() * .1; ls.forEach(([l, k], i) => { const o = put(k, l, z, { dash: 1, D: S.dist - z, v0: v, go, lead: !i, ...extra }); o.z = dashZ(o); if (!extra) Object.assign(o, { fx: b.x, fz: b.z - o.z, fly: .3 }); });
 }
 // 一般招式：從王身邊出發，越來越快衝向玩家；到達的時間跟以前一樣，所以一定躲得掉
 const RUSH = 1.7;
 function rushZ(o) { const q = (o.D - S.dist) / o.v0, Q = o.Z0 / o.v0; return q < 0 ? -q * o.Z0 * RUSH / Q : -o.Z0 * (1 - Math.max(0, 1 - q / Q) ** RUSH); }
 function rushAll(from, z, v) { for (const o of S.obs) if (!from.has(o) && !o.dash && !o.grow && o.kind !== 'yarn') { if (o.fly > 0) o.fz = S.b.z - z; Object.assign(o, { rush: 1, z, D: S.dist - z, v0: v, Z0: -z, vz: 0 }); } }
 let trail = 0;
-function crackle(dt) { trail -= dt; if (trail > 0) return; trail = .035; for (const o of S.obs) if (o.grow === 3 && o.z > -30 && o.z < 1) { burst(o.full ? (Math.random() * 3 - 1.5) * 2 : LX[o.lane] + (Math.random() - .5) * 1.4, .1, o.z + .9, 2, Math.random() < .5 ? '#6b6660' : '#a59d92', .8); S.shake = Math.max(S.shake, .05); } }      // 裂縫衝過來時，前面的地板一路碎開
+function crackle(dt) { trail -= dt; if (trail > 0) return; trail = .035; for (const o of S.obs) if (o.grow === 3 && o.z > -42 && o.z < 1) { burst(o.full ? (Math.random() * 3 - 1.5) * 2 : LX[o.lane] + (Math.random() - .5) * 1.4, .1, o.z + .9, 2, Math.random() < .5 ? '#6b6660' : '#a59d92', .8); S.shake = Math.max(S.shake, .05); } }      // 裂縫衝過來時，前面的地板一路碎開
 function dashStep(o) {
   const q = (o.D - S.dist) / o.v0, p = o.dash; o.z = dashZ(o); o.dash = q > DASH.stop ? 1 : q > o.go ? 2 : 3; if (o.dash === p) return;
   if (o.dash === 2 && o.lead) { sfx('ui', .9, 1.7); sfx('ui', .9, 1.7, .16); } if (o.dash === 3) { burst(LX[o.lane], .25, o.z - 1, 7, '#d8d4cc', .7); if (o.lead) { sfx('turn', 1, 1.5); S.shake = Math.max(S.shake, .1); } }
@@ -944,7 +946,7 @@ function ink() { const e = $('ink'); e.className = ''; void e.offsetWidth; e.cla
 const DUCKS = { garbage: 'arm', dog: 'disc', capy: 'towel', doc: 'lid', kid: 'plane' };      // 一般招式裡，要蹲下滑過去的
 const JUMPS = new Set(['low', 'bag', 'can', ...LOWS]);
 function wave() {
-  const b = S.b, v = S.speed, z = -v * 1.6 - 2, sp = SPECIAL[b.kind], row = b.then || (sp && b.wave % 3 === 2 ? sp.a : null), duck = !row && Math.random() < .38 && DUCKS[b.kind], full = b.full = row ? !!row.full : duck || Math.random() < (b.kind === 'dog' ? .24 : FULLP[b.kind] || 0), safe = full ? S.safe : pickSafe(), from = { fx: b.x, fz: b.z - z, fly: .34 }; let type = 'none'; b.wave++; b.then = row && row === sp.a ? sp.b : null; if (row && !b.told) { b.told = true; sign(sp.tip, 2600); }
+  const b = S.b, v = S.speed, z = -v * LEAD - 2, sp = SPECIAL[b.kind], row = b.then || (sp && b.wave % 3 === 2 ? sp.a : null), duck = !row && Math.random() < .38 && DUCKS[b.kind], full = b.full = row ? !!row.full : duck || Math.random() < (b.kind === 'dog' ? .24 : FULLP[b.kind] || 0), safe = full ? S.safe : pickSafe(), from = { fx: b.x, fz: b.z - z, fly: .34 }; let type = 'none'; b.wave++; b.then = row && row === sp.a ? sp.b : null; if (row && !b.told) { b.told = true; sign(sp.tip, 2600); }
   const th = l => { const q = Math.random(); if (b.kind === 'pigeon') return q < .5 ? (put('bird', l, z, from), 'duck') : (put('low', l, z, from), 'low'); if (b.kind === 'garbage') return put('bag', l, z, from), 'low'; put('pup', l, z, from); return 'low'; };
   const had = new Set(S.obs); if (row) type = special(row, z, v, safe, from); else if (duck) { put(duck, 1, z, { full: true }); type = 'duck'; sfx('lane', .9, .8); if (!b.dk) { b.dk = 1; sign('這招太高，往下滑躲過去！', 1500); } } else if (S.ch === 3) type = trick(b, z, v, safe, from); else if (full) { put('bone', 1, z, { full: true }); type = 'low'; } else {
     if (Math.random() < RAGES[b.kind].calm) type = th(safe);
@@ -953,13 +955,13 @@ function wave() {
   rushAll(had, z, v); if (b.kind === 'dog') { if (row?.wall !== 'rift') sfx('bark', .7, full ? .7 : 1.35); } else sfx(b.kind === 'pigeon' ? 'flap' : FS[b.kind] ? FS[b.kind][0] : Math.random() < .5 ? 'bin' : 'can', .8);
   const kid = b.kind === 'kid', yarn = b.wave % (kid ? 2 : 3) === (kid ? 0 : 2), air = yarn && type !== 'none' ? type === 'low' ? 1 : 2 : 0, at = air && S.obs.some(o => !had.has(o) && (air === 1 ? JUMPS.has(o.kind) : HIGHS.has(o.kind) || o.kind === 'bird') && (o.full || o.lane === S.lane)) ? S.lane : safe; if (air) { S.safe = at; put('yarn', at, z - v * .06, { up: 1, air, orb: b.kind === 'dream' }); }      // 毛線球放在跳躍的最高點，玩家那條軌道跳得過就放那條
   else if (yarn) put('yarn', safe, z - v * .46, { up: 1, orb: b.kind === 'dream' }); else if (Math.random() < .5) fishLine(safe, z - v * .4, 3);
-  S.path.push({ d: S.dist - z, lane: at, type, hold: yarn && !air ? v * .56 : row?.wall === 'rift' ? 17 : 0 }); b.tx = LX[rnd([0, 1, 2])] * .6; const R = RAGES[b.kind]; b.next = R.rest - (1 - b.hp / foe().hp) * (S.ch ? .12 : .05);      // 血越少，攻擊越快
+  S.path.push({ d: S.dist - z, lane: at, type, hold: yarn && !air ? v * .56 : row?.wall === 'rift' ? 22 : 0 }); b.tx = LX[rnd([0, 1, 2])] * .6; const R = RAGES[b.kind]; b.next = R.rest - (1 - b.hp / foe().hp) * (S.ch ? .12 : .05);      // 血越少，攻擊越快
   if (b.mad) b.next *= R.fast; b.co = !yarn && !b.co && Math.random() < (b.mad ? R.mad : R.combo); if (b.co) b.next = R.gap; if (b.then) { b.co = true; b.next = Math.max(.74, R.gap + .1); }
 }
 function stepBoss(dt) {
   const b = S.b; b.t += dt; b.hurt -= dt;
   if (b.out) { b.out += dt; b.z -= dt * (b.kind === 'dog' ? -4 : 26); if (b.out > 1.9) win(); return; }
-  b.z = mix(b.z, -Math.min(34, S.speed * 1.6 + 3) - (b.kind === 'garbage' ? 1 : 0) + b.near * 3.4, Math.min(1, dt * 2.4)); b.x = mix(b.x, b.tx, Math.min(1, dt * 3));
+  b.z = mix(b.z, -Math.min(47, S.speed * LEAD + 3) - (b.kind === 'garbage' ? 1 : 0) + b.near * 4.6, Math.min(1, dt * 2.4)); b.x = mix(b.x, b.tx, Math.min(1, dt * 3));
   if (b.t > 1.2 && (b.next -= dt) <= 0) wave();
   if (b.kind === 'garbage' && (b.tune -= dt) < 0) { sfx('horn', .7, .9); b.tune = 6; }
 }
@@ -1172,7 +1174,7 @@ function view(dt, t) {
   else { if (intro < 1) intro = Math.min(1, intro + dt * .9); const k = 1 - Math.exp(-dt * (intro < 1 ? 5.5 : 11)); cp.lerp(ca, k); cl.lerp(cb, k); }
   cam.position.copy(cp); if (S.shake > 0 && !calm) { S.shake -= dt; cam.position.x += Math.sin(t * 70) * S.shake * .25; cam.position.y += Math.cos(t * 83) * S.shake * .2; } cam.lookAt(cl);
 }
-const FZ = { capy: 1.5, octo: 1.35, doc: 1.4, kid: 1.45, robo: 1.45, dream: 1.35 };
+const FZ = { capy: 1.75, octo: 1.58, doc: 1.64, kid: 1.7, robo: 1.7, dream: 1.58 };
 function show(t, dt) {
   yaw *= Math.exp(-dt * 11); if (Math.abs(yaw) < .002) yaw = 0;
   MA.makeRotationY(yaw); MB.makeTranslation(-S.x, 0, 0); MA.multiply(MB); MB.makeTranslation(S.x, 0, 0); MA.premultiply(MB); near.matrix.copy(MA); MB.copy(cur.pose).invert(); root.matrix.copy(MA).multiply(Q.makeTranslation(0, 0, S.sd)).multiply(MB); root.matrixWorldNeedsUpdate = near.matrixWorldNeedsUpdate = true;
@@ -1193,7 +1195,7 @@ function show(t, dt) {
   const still = ['title', 'pause', 'load', 'card'].includes(mode) || mode === 'over' && S.won; pose(catB, S.ph, still ? 'idle' : over ? 'air' : S.air ? 'air' : S.slide > 0 ? 'slide' : 'run', t); gear(t, dt, still); catB.G.visible = !(mode === 'play' && S.t < S.inv && S.t * 11 % 1 < .4);
   /* 柴犬：平常在後面追，第三章變成老大 */
   const b = S.b; dogB.G.rotation.y = 0; dogB.G.scale.setScalar(1.22);
-  if (b && b.kind === 'dog') { dogB.G.visible = true; dogB.G.scale.setScalar(5.6); const o = S.obs.find(o => o.grow && o.lead), q = o ? (o.D - S.dist) / o.v0 - o.go : -9, slam = q > -.35, hop = slam ? (q > 0 && q < .55 ? Math.sin(q / .55 * Math.PI) * 5 : 0) : Math.max(0, Math.sin(b.t * 4.4)) * 1.5; dogB.G.position.set(b.x, b.out ? 0 : hop, b.z); dogB.G.rotation.y = Math.PI + (!b.out && b.hurt > 0 ? b.hurt * 11.4 : 0);      // 面向玩家
+  if (b && b.kind === 'dog') { dogB.G.visible = true; dogB.G.scale.setScalar(6.7); const o = S.obs.find(o => o.grow && o.lead), q = o ? (o.D - S.dist) / o.v0 - o.go : -9, slam = q > -.35, hop = slam ? (q > 0 && q < .55 ? Math.sin(q / .55 * Math.PI) * 5 : 0) : Math.max(0, Math.sin(b.t * 4.4)) * 1.5; dogB.G.position.set(b.x, b.out ? 0 : hop, b.z); dogB.G.rotation.y = Math.PI + (!b.out && b.hurt > 0 ? b.hurt * 11.4 : 0);      // 面向玩家
      pose(dogB, S.ph * .7, b.out ? 'idle' : hop > .2 ? 'air' : 'run', t); }
   else { const tz = S.st < 45 && !still ? mix(1.1, 3.3, S.st / 45) : 9; S.dogZ = mix(S.dogZ, calmDead && over ? 1.15 : tz, .06); dogB.G.visible = S.dogZ < 8 && !still; S.dogX = mix(S.dogX ?? 0, over && calmDead ? S.x : S.x + (S.x > 1 ? -1.05 : 1.05), .07); let dy = S.y > 1 ? S.y : 0; for (const o of S.obs) if ((o.kind === 'low' || o.kind === 'gap') && (o.full || Math.abs(LX[o.lane] - S.dogX) < 1.5) && Math.abs(o.z - S.dogZ) < 2.4 || o.kind === 'rift' && Math.abs(LX[o.lane] - S.dogX) < 1.3 && o.z > S.dogZ - 2.4 && o.z - o.len < S.dogZ + 1) dy = Math.max(dy, 1.2); S.dogY = mix(S.dogY ?? 0, dy, .14); dogB.G.position.set(S.dogX, S.dogY, S.dogZ); if (dogB.G.visible) pose(dogB, S.ph * .95 + 1, S.dogY > .3 && S.y < 1 ? 'air' : over ? 'idle' : 'run', t); }
   fill.position.set(0, 4, 4);
@@ -1248,7 +1250,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 
 /* ================= 開場 ================= */
 Object.assign(NV, { arm: 1, towel: 1, disc: 1, lid: 1, plane: 1, pup: 1, shade: 1, bone: 1, rift: 7, swell: 1, orange: 1, tako: 1, sweep: 1, tent: 1, tower: 2, rc: 2, rcx: 1, dive: 1, bin: 1, tide: 1, beamV: 1, beamL: 1, beamH: 1, claw: 1, orb: 1, gap: 2, bag: 2, can: 1, yarn: 1, bird: 2, auto: 3 }); for (const k in NV) for (let i = 0; i < NV[k]; i++) { PR[k + i] = proto[k](i); pool[k + i] = []; }
-$('purse').addEventListener('animationend', e => e.currentTarget.classList.remove('got')); Purse.load(); garb.scale.setScalar(1.55); scene.add(kingB, garb); sndUi(); size();
+$('purse').addEventListener('animationend', e => e.currentTarget.classList.remove('got')); Purse.load(); garb.scale.setScalar(1.8); scene.add(kingB, garb); sndUi(); size();
 (async () => {
   addEventListener('load', loadAudio); await title(); wake(); requestAnimationFrame(frame); if (document.readyState === 'complete') loadAudio();
   try { await document.fonts.load('800 90px "Chiron GoRound TC"', VS.concat(HS).map(a => a[0]).join('')); drawSigns(signT.image.getContext('2d')); signT.needsUpdate = true; } catch {}
