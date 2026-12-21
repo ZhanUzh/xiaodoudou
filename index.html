@@ -113,8 +113,8 @@ const TUNE = {
   jumpHeight: 1.9, jumpTime: .64, slideTime: .62,
   fishPoints: 5, fishEnergy: 2.6, drainEasy: 4.6, drainHard: 8
 };
-/* 商城：每 300 分得到一隻小蝴蝶；cost 是要幾隻小蝴蝶才能換 */
-const PER = 300, SHOP = {
+/* 商城：每 200 分得到一隻小蝴蝶；cost 是要幾隻小蝴蝶才能換 */
+const PER = 200, SHOP = {
   head: { name: '頭飾', list: [
     { id: 'flower', name: '小黃花花圈', text: '分隔島上開的小黃花', cost: 8 }, { id: 'onion', name: '三星蔥髮夾', text: '宜蘭最好吃的蔥', cost: 12 },
     { id: 'straw', name: '斗笠', text: '遮太陽也擋雨', cost: 20 }, { id: 'crown', name: '金色皇冠', text: '跑最遠的貓才戴得起', cost: 48 }] },
@@ -996,17 +996,17 @@ const Purse = {                      // 小蝴蝶存在玩家自己的裝置裡
   b: 0, p: 0, n: 0, own: [], on: {}, run: 0, got: 0,
   load() {
     try {
-      const d = JSON.parse(store.get('cat3d-shop', '{}')), ok = (k, id) => SHOP[k].list.some(q => q.id === id), n = v => Math.max(0, Math.floor(+v || 0)); this.on = {}; this.b = n(d.b); this.p = n(d.p) % PER; this.n = n(d.n);
+      const d = JSON.parse(store.get('cat3d-shop', '{}')), ok = (k, id) => SHOP[k].list.some(q => q.id === id), n = v => Math.max(0, Math.floor(+v || 0)); this.on = {}; this.b = n(d.b) + Math.floor(n(d.p) / PER); this.p = n(d.p) % PER; this.n = n(d.n);
       this.own = (Array.isArray(d.own) ? d.own : []).filter(id => Object.keys(SHOP).some(k => ok(k, id))); for (const k in SHOP) if (ok(k, d.on?.[k]) && this.own.includes(d.on[k])) this.on[k] = d.on[k];
     } catch {} dress(this.on); this.draw();
   },
   save() { store.set('cat3d-shop', JSON.stringify({ b: this.b, p: this.p, n: this.n, own: this.own, on: this.on })); Run.save(); },
   start() { this.run = this.got = 0; shield = true; },
-  track(sc) {                        // 每多 300 分就飛來一隻，零頭留到下一趟
+  track(sc) {                        // 每多 200 分就飛來一隻，零頭留到下一趟
     const d = sc - this.run; if (d <= 0) return; this.run = sc; this.p += d; let k = 0; while (this.p >= PER) { this.p -= PER; k++; if (this.on.pet === 'lucky' && ++this.n % 2 === 0) k++; } this.b += k; this.got += k; this.draw();
     if (k) { this.save(); const e = $('purse'); e.classList.remove('got'); void e.offsetWidth; e.classList.add('got'); burst(S.x, S.y + 1.5, -.4, 16, '#ff9a2e', 1.2); sfx('yarn', .9, 1.9); sfx('ui', .8, 1.6, .1); }
   },
-  draw() { const k = this.b + '|' + (this.p / 6 | 0); if (k === this.k) return; this.k = k; $('purse').innerHTML = `${BF}<span>${this.b}</span><i><b style="width:${this.p / PER * 100}%"></b></i>`; }
+  draw() { const k = this.b + '|' + (this.p / 4 | 0); if (k === this.k) return; this.k = k; $('purse').innerHTML = `${BF}<span>${this.b}</span><i><b style="width:${this.p / PER * 100}%"></b></i>`; }
 };
 let signT0 = 0; function sign(t, ms = 2400) { $('sign').textContent = t; $('sign').hidden = mode === 'hold'; clearTimeout(signT0); signT0 = setTimeout(() => { $('sign').hidden = true; }, ms); }
 function hpUi() { const b = S.b, c = foe(); $('boss').hidden = !b || mode !== 'play'; if (b) $('boss').innerHTML = `<span>${c.lv ? '難度 ' + c.lv + '　' : ''}${c.bn}</span><b>${Array.from({ length: c.hp }, (_, i) => `<i style="width:${Math.min(34, 250 / c.hp | 0)}px" class="${i < b.hp ? 'on' : ''}"></i>`).join('')}</b>`; }
