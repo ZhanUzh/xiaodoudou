@@ -807,7 +807,7 @@ function win() {
 let resume = null; function pause(on) { if (on && mode === 'play') { const f = onGo; panel('暫停中', '貓咪在原地等你', '繼續', () => pause(false), 'pause'); resume = f; ac?.suspend(); } else if (!on && mode === 'pause') { wake(); mode = 'play'; ui(); } }
 
 /* ================= 排行榜 ================= */
-const FB = {};               // 公開網站用的 Firebase 設定（{ apiKey, projectId }），claude.ai 版是 null
+const FB = {"apiKey": "AIzaSyAQJjtP4Tqr1WHcHIODUkp6JzogySGJIHw", "projectId": "xiaodoudou"};               // 公開網站用的 Firebase 設定（{ apiKey, projectId }），claude.ai 版是 null
 const Fire = {                       // 公開網站的資料庫：不用登入，第一次存成績時自動拿一個匿名身分
   base: () => `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`, tok: '', till: 0,
   async call(u, o = {}) { const q = await fetch(u + (u.includes('?') ? '&' : '?') + 'key=' + FB.apiKey, { ...o, signal: AbortSignal.timeout?.(12000) }), j = await q.json().catch(() => null); if (!q.ok) throw Object.assign(Error('http ' + q.status), { status: q.status }); return j; },
