@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://zhanuzh.github.io/xiaodoudou/">
 <meta property="og:image" content="https://zhanuzh.github.io/xiaodoudou/thumb.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="小豆豆的流浪冒險是一款 3D 三軌道跑酷遊戲，像 Subway Surfers 或 Temple Run。主角小豆豆是在宜蘭分隔島上被撿到的黑白賓士貓，左臉有一顆痣。玩家左右換道、跳躍、滑行，路口要左右轉，地板會裂開。故事分三章，從分隔島、傍晚的市場到天黑的巷子，每章最後有一位老大，各有專屬的王關音樂，撿毛線球反擊。關卡會直接接著玩，打完三章就進入無盡模式，還有水水豚、章魚哥、罐頭博士、小屁孩的遙控車、掃地機器人王和噩夢追逐戰六隻王，難度 5 到 10，也有排行榜。Tuxedo cat 3D endless runner set in Yilan, Taiwan.">
+<meta name="claude:search" content="小豆豆的流浪冒險是一款 3D 三軌道跑酷遊戲，像 Subway Surfers 或 Temple Run。主角小豆豆是在宜蘭分隔島上被撿到的黑白賓士貓，左臉有一顆痣。玩家左右換道、跳躍、滑行，路口要左右轉，地板會裂開。故事分三章，從分隔島、傍晚的市場到天黑的巷子，每章最後有一位老大，各有專屬的王關音樂，撿毛線球反擊。關卡會直接接著玩，打完三章就進入無盡模式，還有水水豚、章魚哥、罐頭博士、小屁孩的遙控車、掃地機器人王和噩夢追逐戰六隻王，難度 4 到 9，也有排行榜。Tuxedo cat 3D endless runner set in Yilan, Taiwan.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800&display=swap">
 <style>
@@ -567,6 +567,7 @@ const EB = [
   { lv: 8, boss: 'kid', bn: '小屁孩的遙控車', hp: 8, tune: 'b6', key: 2, tip: '小車會停一下，再衝第二次' },
   { lv: 9, boss: 'robo', bn: '掃地機器人王', hp: 9, tune: 'b7', key: 0, tip: '低的雷射用跳的，高的用滑的' },
   { lv: 10, boss: 'dream', bn: '噩夢追逐戰', hp: 8, tune: 'b8', key: 2, tip: '撿光球趕走噩夢，漏掉六顆就會被抓到' }];
+const rank = c => '難度 ' + (1 + [...CH, ...EB].indexOf(c));      // 畫面上統一叫難度 1 到 9；lv 只拿來算打贏加幾分
 let shield = true;                    // 藍色大蝴蝶這一趟還能不能擋
 let round = 0, drill = false;        // 第幾隻王；練習時不計分
 const foe = () => S.ch < 3 ? CH[S.ch] : EB[round % EB.length], segsN = ch => ch < 3 ? CH[ch].segs : SEGS, thOf = ch => ch < 3 ? ch : round % 3;
@@ -845,7 +846,7 @@ const FAIL = { truck: '撞到貨車了', low: '撞到障礙物了', duck: '撞�
 const FS = { capy: ['land', .6], octo: ['lane', .6], doc: ['can', .9], kid: ['horn', 1.6], robo: ['yarn', .6], dream: ['crack', .7] };
 function startBoss() {
   const c = foe(); S.b = { near: 0, kind: c.boss, hp: c.hp, z: -110, x: 0, tx: 0, wave: 0, next: 1.7, hurt: 0, t: 0, out: 0, tune: 2 }; S.obs = S.obs.filter(o => { if (o.z < -30) { give(o); return false; } return true; }); S.path = []; S.safe = S.lane; S.solid = [0, 0, 0]; S.clear = [0, 0, 0];
-  sign(c.tip ? `難度 ${c.lv}　${c.bn}\n${c.tip}` : c.bn + '出現了！\n撿毛線球，貓會自動丟過去', 3400); sfx('gong'); sfx(FS[c.boss]?.[0] || { pigeon: 'flap', garbage: 'horn', dog: 'bark' }[c.boss], 1, FS[c.boss]?.[1] || (c.boss === 'dog' ? .7 : 1), .25); song(); Run.mark(true);
+  sign(`${rank(c)}　${c.bn}\n${c.tip || '撿毛線球，貓會自動丟過去'}`, 3400); sfx('gong'); sfx(FS[c.boss]?.[0] || { pigeon: 'flap', garbage: 'horn', dog: 'bark' }[c.boss], 1, FS[c.boss]?.[1] || (c.boss === 'dog' ? .7 : 1), .25); song(); Run.mark(true);
 }
 // 每隻王的節奏，越後面越難。combo 連招機率、mad 生氣後的連招機率、gap 連招間隔幾秒、fast 生氣後加快多少、calm 安全軌道也要動作的機率、rest 兩波攻擊隔幾秒、side 其他軌道出現攻擊的機率
 const RAGES = {
@@ -1040,7 +1041,7 @@ const Purse = {                      // 小蝴蝶存在玩家自己的裝置裡
   draw() { const k = this.b + '|' + (this.p / 4 | 0); if (k === this.k) return; this.k = k; $('purse').innerHTML = `${BF}<span>${this.b}</span><i><b style="width:${this.p / PER * 100}%"></b></i>`; }
 };
 let signT0 = 0; function sign(t, ms = 2400) { $('sign').textContent = t; $('sign').hidden = mode === 'hold'; clearTimeout(signT0); signT0 = setTimeout(() => { $('sign').hidden = true; }, ms); }
-function hpUi() { const b = S.b, c = foe(); $('boss').hidden = !b || mode !== 'play'; if (b) $('boss').innerHTML = `<span>${c.lv ? '難度 ' + c.lv + '　' : ''}${c.bn}</span><b>${Array.from({ length: c.hp }, (_, i) => `<i style="width:${Math.min(34, 250 / c.hp | 0)}px" class="${i < b.hp ? 'on' : ''}"></i>`).join('')}</b>`; }
+function hpUi() { const b = S.b, c = foe(); $('boss').hidden = !b || mode !== 'play'; if (b) $('boss').innerHTML = `<span>${rank(c)}　${c.bn}</span><b>${Array.from({ length: c.hp }, (_, i) => `<i style="width:${Math.min(34, 250 / c.hp | 0)}px" class="${i < b.hp ? 'on' : ''}"></i>`).join('')}</b>`; }
 let onGo = () => {}, intro = 1, busy = false, carry = 0; const wait = ms => new Promise(f => setTimeout(f, ms));
 function story(c, ms) { $('cap').innerHTML = `<b>${c.name}</b><span>${c.text}</span>`; $('cap').hidden = false; clearTimeout(story.t); story.t = setTimeout(() => { $('cap').hidden = true; }, ms); }
 function panel(t, m, go, f, m2) { $('ttl').textContent = t; $('msg').textContent = m; $('go').textContent = go; $('go').hidden = false; onGo = f; mode = m2; ui(); }
@@ -1059,7 +1060,7 @@ function menu() { const r = Run.load(); panel('小豆豆的流浪冒險', !canSa
 function sync() { best = Math.max(best, +store.get('cat3d-best', 0) || 0); if (mode === 'play' || mode === 'load' || busy || Shop.on) return; Purse.load(); if (mode === 'title') menu(); }      // 開了好幾個分頁時，回來先讀最新的存檔，舊分頁才不會蓋掉新的
 let lastB = -1; function practice(i = -1) { if (busy) return; if (i < 0) do i = Math.random() * 9 | 0; while (i === lastB); lastB = i; carry = 0; drill = true; round = Math.max(0, i - 3); goTo(Math.min(3, i), true); }      // 指定一隻王；-1 是隨機，不連續重複
 function arena(on) {               // 選要練習哪一隻王
-  $('arena').hidden = !on; if (!on) return; $('kings').innerHTML = [...CH.map((c, i) => [c.bn, '第' + '一二三'[i] + '關']), ...EB.map(c => [c.bn, '難度 ' + c.lv])].map(([n, t], i) => `<button data-i="${i}">${n}<small>${t}</small></button>`).join('') + '<button data-i="-1">隨機一隻</button>'; $('kings').scrollTop = 0; $('unarena').focus({ preventScroll: true });
+  $('arena').hidden = !on; if (!on) return; $('kings').innerHTML = [...CH, ...EB].map(c => [c.bn, rank(c)]).map(([n, t], i) => `<button data-i="${i}">${n}<small>${t}</small></button>`).join('') + '<button data-i="-1">隨機一隻</button>'; $('kings').scrollTop = 0; $('unarena').focus({ preventScroll: true });
 }
 $('unarena').addEventListener('click', () => { sfx('ui'); arena(false); }); $('arena').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') arena(false); });
 $('kings').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; sfx('meow'); arena(false); practice(+b.dataset.i); });
@@ -1067,7 +1068,7 @@ async function home() { if (busy) return; busy = true; wake(); $('cover').classN
 const again = () => { if (performance.now() - S.deadAt < 450) return; carry = 0; goTo(S.ch, true); };
 async function goTo(ch, boss = false) {            // 不停下來，直接接到下一章；3 是無盡模式
   if (busy) return; busy = true; wake(); pre('m' + thOf(ch)); pre(ch < 3 ? 'b' + ch : EB[round % 6].tune); mode = 'go'; ui(); $('lead').hidden = true; if (drill) shield = true; $('cover').className = 'on'; await wait(360); mode = 'load';
-  await prep(ch); reset(ch, boss); if (!boss) Run.mark(false); snap(); if (!boss) S.next = ch === 0 ? 78 : 84; busy = false; intro = 1; play(); view(9, 0); cp.copy(ca); cl.copy(cb); if (!boss) { const n = EB[round % 6]; story(ch < 3 ? CH[ch] : round ? { name: `下一隻：${n.bn}`, text: `難度 ${n.lv}。${n.tip}。` } : FREE, ch === 3 && !round ? 8000 : 5500); } await wait(60); $('cover').className = ''; if (document.hidden) pause(true);
+  await prep(ch); reset(ch, boss); if (!boss) Run.mark(false); snap(); if (!boss) S.next = ch === 0 ? 78 : 84; busy = false; intro = 1; play(); view(9, 0); cp.copy(ca); cl.copy(cb); if (!boss) { const n = EB[round % 6]; story(ch < 3 ? CH[ch] : round ? { name: `下一隻：${n.bn}`, text: `${rank(n)}。${n.tip}。` } : FREE, ch === 3 && !round ? 8000 : 5500); } await wait(60); $('cover').className = ''; if (document.hidden) pause(true);
 }
 function play() { if (!/Firefox/.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch {} wake(); mode = 'play'; ui(); }
 function saved(w) {                    // 藍色大蝴蝶：每趟擋一次
