@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #score{font-weight:800;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
 #best,#left{font-size:15px}
 #top1[hidden]{display:none!important}#top1{display:flex;align-items:center;gap:12px}.bf{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.bf svg,#hud .bf svg{width:24px;height:24px;fill:#ff9a2e;stroke:#7a3a00;stroke-width:1.2}
-#purse{padding:3px 12px 5px 9px;border-radius:12px;background:#0b1a2cb8;text-shadow:none;flex-wrap:wrap;width:min-content;min-width:78px}#purse[hidden]{display:none}#purse i{flex-basis:100%;height:4px;border-radius:2px;background:#ffffff40;overflow:hidden}#purse i b{display:block;height:100%;background:#ff9a2e}
+#purse{padding:3px 12px 5px 9px;border-radius:12px;background:#0b1a2cb8;text-shadow:none;flex-wrap:wrap;width:max-content;max-width:98px;min-width:78px}#purse[hidden]{display:none}#purse i{flex-basis:100%;height:4px;border-radius:2px;background:#ffffff40;overflow:hidden}#purse i b{display:block;height:100%;background:#ff9a2e}
 #purse.got{animation:got .7s;transform-origin:left}@keyframes got{30%{transform:scale(1.35);background:#e87400}}
 #shop{position:fixed;left:0;right:0;bottom:0;max-height:58%;display:flex;flex-direction:column;gap:10px;padding:14px 16px 18px;border-radius:22px 22px 0 0;background:#fff7e6;color:var(--ink)}#shop[hidden]{display:none}
 #shop header{display:flex;align-items:center;gap:14px}#shop h2{margin:0;font-size:26px;font-weight:800}#shop header button{margin-left:auto;min-height:44px;padding:4px 18px;background:var(--gold)}
@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #rows{list-style:none;margin:0;padding:0;overflow:auto;touch-action:pan-y;font-variant-numeric:tabular-nums}#rows li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:9px 12px;border-radius:10px}#rows li:nth-child(odd){background:#f3e4c4}#rows li.me{background:var(--gold)}#rows li span:first-child,#rows li span:last-child{font-weight:800}#rows li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nameForm label{font-size:15px}#nameForm div{display:flex;gap:8px;margin-top:4px}#nick{flex:1;font:inherit;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 #cover{position:fixed;inset:0;background:#0b1a2c;opacity:0;pointer-events:none;transition:opacity .3s}#cover.on{opacity:1}
-#boss{position:fixed;left:50%;top:118px;transform:translateX(-50%);text-align:center;font-weight:800;font-size:18px;text-shadow:0 1px 3px #0b1a2c,0 2px 10px #0b1a2c;pointer-events:none}
+#boss{position:fixed;left:50%;top:138px;transform:translateX(-50%);text-align:center;font-weight:800;font-size:18px;text-shadow:0 1px 3px #0b1a2c,0 2px 10px #0b1a2c;pointer-events:none}
 #boss b{display:flex;gap:5px;justify-content:center;margin-top:3px}#boss i{width:34px;height:13px;border-radius:5px;background:#0b1a2c99;border:2px solid #fff}#boss i.on{background:#ff4b4b}
 #arrow{position:fixed;left:0;right:0;top:34%;display:flex;justify-content:center;gap:40px;pointer-events:none}
 #arrow svg{width:104px;height:104px;fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 4px #0b1a2c)}
@@ -484,11 +484,11 @@ function dress(on) {                   // 換上 on 裡的東西，沒有的就�
 const petP = V(.8, 1.3, 0);
 function gear(t, dt, still) {          // 每一格更新：披風飄動、守護神跟著飛
   if (worn.body === 'cape') {
-    const g = made.cape.userData.g, P = g.attributes.position; for (let j = 0, i = 0; j <= 12; j++) for (let q = 0; q <= 10; q++, i++) { const v = j / 12, u = q / 10 - .5, w = still ? mix(.3, .6, v) : mix(.3, .86, v), x = u * w, k = still ? .25 : 1; P.setXYZ(i, x, .925 - x * x * mix(2.6, still ? 1.1 : .5, v) + (still ? -.02 * v - .55 * Math.max(0, v - .72) ** 1.3 : .34 * Math.sin(v * 2.5) - .42 * v * v) + k * .055 * v * Math.sin(t * 12 - v * 6 + u * 2), -.33 + v * (still ? .86 : 1.15)); }
+    const g = made.cape.userData.g, P = g.attributes.position; for (let j = 0, i = 0; j <= 12; j++) for (let q = 0; q <= 10; q++, i++) { const v = j / 12, u = q / 10 - .5, w = still ? mix(.3, .6, v) : mix(.3, .86, v), x = u * w, k = still ? .25 : 1; P.setXYZ(i, x, .925 - x * x * mix(2.6, still ? 1.1 : .5, v) + (still ? -.02 * v - .55 * Math.max(0, v - .72) ** 1.3 : .34 * Math.sin(v * 2.5) - .3 * v * v) + k * .055 * v * Math.sin(t * 12 - v * 6 + u * 2), -.33 + v * (still ? .86 : 1.15)); }
     P.needsUpdate = true; g.computeVertexNormals();
   }
-  const G = made[worn.pet]; if (!G) return; const front = mode === 'title' || mode === 'load', p = G.position; G.visible = worn.pet !== 'blue' || shield || front;
-  Q2.set(front ? -.62 : S.x + (S.x > 1 ? -.95 : .95), (front ? 1.02 : 1.45 + S.y * .7) + .07 * Math.sin(t * 2.6), front ? -.25 : .1); petP.lerp(Q2, front ? 1 : 1 - Math.exp(-dt * 6)); p.copy(petP); G.rotation.set(0, front ? Math.PI + .5 : (p.x - S.x) * -.3, .08 * Math.sin(t * 2.1)); G.scale.setScalar(front ? .8 : 1.05);
+  const G = made[worn.pet]; if (!G) return; const front = mode === 'title' || mode === 'load', up = Shop.on && Shop.tab !== 'pet', p = G.position; G.visible = worn.pet !== 'blue' || shield || front;
+  if (up) Q2.set(0, 1.52 + .03 * Math.sin(t * 2.6), .16); else Q2.set(front ? -.62 : S.x + (S.x > 1 ? -.95 : .95), (front ? 1.02 : 1.45 + S.y * .7) + .07 * Math.sin(t * 2.6), front ? -.25 : .1); petP.lerp(Q2, front ? 1 : 1 - Math.exp(-dt * 6)); p.copy(petP); G.rotation.set(0, front ? Math.PI + .5 : (p.x - S.x) * -.3, .08 * Math.sin(t * 2.1)); G.scale.setScalar(up ? .6 : front ? .8 : 1.05); if (up) G.rotation.y = Math.PI + (Shop.tab === 'body' ? 1.6 : .5);      // 挑頭飾和衣服時，守護神飛到背上方，不擋住小豆豆
   if (G.userData.w) { const a = Math.sin(t * (worn.pet === 'blue' ? 9 : 22)) * .75; G.userData.w[0].rotation.y = a; G.userData.w[1].rotation.y = -a; } if (G.userData.arm) G.userData.arm.rotation.x = .35 * Math.sin(t * 5);
 }
 function pose(b, ph, st, t) {      // st: run / air / slide / idle / dead
@@ -499,7 +499,7 @@ function pose(b, ph, st, t) {      // st: run / air / slide / idle / dead
     else if (st === 'air') { a = l.front ? 1.0 : -1.0; k = l.front ? -.5 : -.35; } else if (st === 'slide') { a = l.front ? 1.45 : -1.35; k = 0; } else { a = l.front ? .02 : -.06; k = l.front ? 0 : .06; }
     l.L.rotation.x = a; l.K.rotation.x = k;
   }
-  let x = 0, y = .73, z = .47, an = b.curl ? 1.3 : st === 'idle' ? .95 : st === 'slide' ? .1 : .55, yaw = 0;
+  let x = 0, y = .73, z = .47, an = b.curl ? 1.3 : st === 'idle' ? .95 : st === 'slide' ? .1 : .55, yaw = 0; if (b === catB && worn.body === 'cape' && st !== 'idle') an = st === 'slide' ? -.3 : -.5;      // 穿披風跑步時尾巴放低，才不會穿過披風
   for (let i = 0; i < 40; i++) {
     const s = 1.02 - i * (b.curl ? .0045 : .0095); Q.makeScale(s * (b.curl ? 1.25 : 1), s * (b.curl ? 1.25 : 1), s * (b.curl ? 1.25 : 1)); Q.setPosition(x, y, z); b.tail.setMatrixAt(i, Q);
     an += b.curl ? .105 : (st === 'idle' ? .03 : .012) + .028 * Math.sin(t * 5 - i * .22); yaw = (b.curl ? .15 : .5) * Math.sin(t * (st === 'idle' ? 1.6 : 6) - i * .12) * (i / 40);
@@ -850,34 +850,39 @@ function dashZ(o) {
 // 每隻王的大招：a 先出，接著馬上出 b。wall 是跳不過也滑不過的東西（要換到沒有紅色的軌道），low 是安全軌道上要跳的東西，full 是整條路
 const SPECIAL = {
   pigeon: { tip: '大鴿子要俯衝了！\n躲開紅色的軌道', a: { wall: 'dive', by: 'dash', n: 1 } },
-  garbage: { tip: '垃圾子車掉下來了！\n躲開紅色的軌道', a: { wall: 'bin', by: 'drop', low: 'bag' }, b: { full: 'bag' } },
-  dog: { tip: '兩條長裂縫！\n躲開紅色軌道，再準備跳', a: { wall: 'rift' }, b: { full: 'gap' } },
-  capy: { tip: '巨浪來了！\n躲開紅色軌道，再準備跳', a: { wall: 'tide', low: 'orange' }, b: { full: 'swell' } },
-  octo: { tip: '觸手要砸下來了！\n換軌道，再準備滑行', a: { wall: 'tent', by: 'drop' }, b: { full: 'sweep' } },
-  doc: { tip: '罐頭塔連掉兩次！\n躲開紅色的軌道', a: { wall: 'tower', by: 'drop', low: 'can' }, b: { wall: 'tower', by: 'drop' } },
+  garbage: { tip: '垃圾子車要衝過來了！\n躲開紅色的軌道', a: { wall: 'bin', by: 'drop', low: 'bag' }, b: { full: 'bag' } },
+  dog: { tip: '裂縫要衝過來了！\n躲開紅色軌道，再準備跳', a: { wall: 'rift' }, b: { full: 'gap' } },
+  capy: { tip: '巨浪要衝過來了！\n躲開紅色軌道，再準備跳', a: { wall: 'tide', low: 'orange' }, b: { full: 'swell' } },
+  octo: { tip: '觸手要衝過來了！\n換軌道，再準備滑行', a: { wall: 'tent', by: 'drop' }, b: { full: 'sweep' } },
+  doc: { tip: '罐頭塔連衝兩次！\n躲開紅色的軌道', a: { wall: 'tower', by: 'drop', low: 'can' }, b: { wall: 'tower', by: 'drop' } },
   kid: { tip: '小車要連衝兩次！\n躲開積木車，再跳', a: { rc: true }, b: { rc: true } },
-  robo: { tip: '直立雷射跳不過去！\n換軌道，再看高低', a: { wall: 'beamV' }, b: { full: 'beam' } },
+  robo: { tip: '直立雷射衝過來了！\n換軌道，再看高低', a: { wall: 'beamV' }, b: { full: 'beam' } },
   dream: { tip: '爪子停一下會再撲！\n躲開紅色的軌道', a: { wall: 'claw', by: 'dash', low: 'gap' }, b: { wall: 'claw', by: 'dash' } }
 };
-const RIFT2 = 1.5;                   // 柴犬長裂縫的長度（幾台貨車長）
+const RIFT2 = 2;                     // 柴犬長裂縫的長度（幾台貨車長）
 function special(m, z, v, safe, from) {
-  const b = S.b, D = S.dist - z, w = { D, v0: v, warn: true };
+  const b = S.b;
   if (m.rc) { rcs([0, 1, 2], z, v, safe); return 'low'; }
   if (m.full) {
     if (m.full === 'gap') return gapAt(1, z, true), 'low'; if (m.full === 'bag') { for (const l of [0, 1, 2]) put('bag', l, z, from); return 'low'; }
     if (m.full === 'beam') { b.hi = Math.random() < .5; put(b.hi ? 'beamH' : 'beamL', 1, z, { full: true }); return b.hi ? 'duck' : 'low'; } put(m.full, 1, z, { full: true }); return m.full === 'sweep' ? 'duck' : 'low';
   }
-  let ls = [0, 1, 2].filter(l => l !== safe); if (m.n) ls = [ls.includes(S.lane) ? S.lane : rnd(ls)]; if (m.by === 'dash') dashers(ls.map(l => [l, m.wall]), z, v); else ls.forEach((l, i) => put(m.wall, l, z, { ...w, lead: !i, ...(m.by === 'drop' && { drop: 1 }), ...(m.wall === 'rift' && { len: TL * RIFT2 }) }));
-  if (m.by !== 'dash') { sfx('ui', .9, 1.7); sfx('ui', .9, 1.7, .16); }
+  let ls = [0, 1, 2].filter(l => l !== safe); if (m.n) ls = [ls.includes(S.lane) ? S.lane : rnd(ls)]; dashers(ls.map(l => [l, m.wall]), z, v, m.by === 'drop' ? { drop: 1 } : m.wall === 'rift' ? { len: TL * RIFT2 } : {});
   if (m.low === 'gap') gapAt(safe, z); else if (m.low) { const roll = m.low === 'can' || m.low === 'orange'; put(m.low, safe, roll ? z * (v + 4) / v : z, roll ? { vz: 4 } : from); }; return m.low ? 'low' : 'none';
 }
 function rcs(ls, z, v, safe = -1) {      // 有 safe 時，其他軌道是跳不過的積木車
   dashers(ls.map(l => [l, safe < 0 || l === safe ? 'rc' : 'rcx']), z, v);
   if (S.b.wave === 1) sign('閃驚嘆號＝馬上再衝一次！\n矮的用跳的，高的要換軌道', 3000);
 }
-function dashers(ls, z, v) {
-  const b = S.b, go = (b.mad ? DASH.mad : DASH.go) + Math.random() * .1; ls.forEach(([l, k], i) => { const o = put(k, l, z, { dash: 1, D: S.dist - z, v0: v, go, lead: !i }); o.z = dashZ(o); Object.assign(o, { fx: b.x, fz: b.z - o.z, fly: .3 }); });
+function dashers(ls, z, v, extra) {
+  const b = S.b, go = (b.mad ? DASH.mad : DASH.go) + Math.random() * .1; ls.forEach(([l, k], i) => { const o = put(k, l, z, { dash: 1, D: S.dist - z, v0: v, go, lead: !i, ...extra }); o.z = dashZ(o); if (!extra) Object.assign(o, { fx: b.x, fz: b.z - o.z, fly: .3 }); });
 }
+// 一般招式：從王身邊出發，越來越快衝向玩家；到達的時間跟以前一樣，所以一定躲得掉
+const RUSH = 1.7;
+function rushZ(o) { const q = (o.D - S.dist) / o.v0, Q = o.Z0 / o.v0; return q < 0 ? -q * o.Z0 * RUSH / Q : -o.Z0 * (1 - Math.max(0, 1 - q / Q) ** RUSH); }
+function rushAll(from, z, v) { for (const o of S.obs) if (!from.has(o) && !o.dash && o.kind !== 'yarn') { if (o.fly > 0) o.fz = S.b.z - z; Object.assign(o, { rush: 1, z, D: S.dist - z, v0: v, Z0: -z, vz: 0 }); } }
+const CRACK = new Set(['gap', 'rift']); let trail = 0;
+function crackle(dt) { trail -= dt; if (trail > 0) return; trail = .035; for (const o of S.obs) if (CRACK.has(o.kind) && (o.rush || o.dash === 3) && o.z > -30 && o.z < 1) { burst(o.full ? (Math.random() * 3 - 1.5) * 2 : LX[o.lane] + (Math.random() - .5) * 1.4, .1, o.z + .9, 2, Math.random() < .5 ? '#6b6660' : '#a59d92', .8); S.shake = Math.max(S.shake, .05); } }      // 裂縫衝過來時，前面的地板一路碎開
 function dashStep(o) {
   const q = (o.D - S.dist) / o.v0, p = o.dash; o.z = dashZ(o); o.dash = q > DASH.stop ? 1 : q > o.go ? 2 : 3; if (o.dash === p) return;
   if (o.dash === 2 && o.lead) { sfx('ui', .9, 1.7); sfx('ui', .9, 1.7, .16); } if (o.dash === 3) { burst(LX[o.lane], .25, o.z - 1, 7, '#d8d4cc', .7); if (o.lead) { sfx('turn', 1, 1.5); S.shake = Math.max(S.shake, .1); } }
@@ -889,7 +894,7 @@ const warns = Array.from({ length: 9 }, () => {        // 地上的紅色跑道�
   g.add(s, k); g.visible = false; g.userData = { s, k }; near.add(g); return g;
 });
 function showWarns(t) {
-  let n = 0; for (const o of S.obs) if ((o.dash === 2 || o.warn && o.z < -5) && n < warns.length) { const g = warns[n++], { s, k } = g.userData, h = -o.z; g.visible = true; g.position.x = LX[o.lane]; s.scale.z = h; s.position.z = -h / 2; k.position.set(0, (o.kind === 'rift' ? 1 : WALL.has(o.kind) ? 3.1 : 1.6) + .16 * Math.abs(Math.sin(t * 16)), o.z); }
+  let n = 0; for (const o of S.obs) if (o.dash === 2 && n < warns.length) { const g = warns[n++], { s, k } = g.userData, h = -o.z; g.visible = true; g.position.x = LX[o.lane]; s.scale.z = h; s.position.z = -h / 2; k.position.set(0, (o.kind === 'rift' ? 1 : WALL.has(o.kind) ? 3.1 : 1.6) + .16 * Math.abs(Math.sin(t * 16)), o.z); }
   warnM.opacity = .3 + .18 * Math.sin(t * 26); for (; n < warns.length; n++) warns[n].visible = false;
 }
 function trick(b, z, v, safe, from) {       // 每隻王的招式不一樣；safe 那條一定過得去
@@ -914,13 +919,13 @@ function ink() { const e = $('ink'); e.className = ''; void e.offsetWidth; e.cla
 function wave() {
   const b = S.b, v = S.speed, z = -v * 1.6 - 2, sp = SPECIAL[b.kind], row = b.then || (sp && b.wave % 3 === 2 ? sp.a : null), full = b.full = row ? !!row.full : Math.random() < (b.kind === 'dog' ? .24 : FULLP[b.kind] || 0), safe = full ? S.safe : pickSafe(), from = { fx: b.x, fz: b.z - z, fly: .34 }; let type = 'none'; b.wave++; b.then = row && row === sp.a ? sp.b : null; if (row && !b.told) { b.told = true; sign(sp.tip, 2600); }
   const th = l => { const q = Math.random(); if (b.kind === 'pigeon') return q < .5 ? (put('bird', l, z, from), 'duck') : (put('low', l, z, from), 'low'); if (b.kind === 'garbage') return put('bag', l, z, from), 'low'; gapAt(l, z); return 'low'; };
-  if (row) type = special(row, z, v, safe, from); else if (S.ch === 3) type = trick(b, z, v, safe, from); else if (full) { gapAt(1, z, true); type = 'low'; } else {
+  const had = new Set(S.obs); if (row) type = special(row, z, v, safe, from); else if (S.ch === 3) type = trick(b, z, v, safe, from); else if (full) { gapAt(1, z, true); type = 'low'; } else {
     if (Math.random() < RAGES[b.kind].calm) type = th(safe);
     for (let l = 0; l < 3; l++) if (l !== safe && Math.random() < RAGES[b.kind].side) { if (b.kind === 'garbage' && Math.random() < .35) put('can', l, z * (v + 4) / v, { vz: 4 }); else th(l); }
   }
-  if (b.kind === 'dog') { S.shake = Math.max(S.shake, .22); sfx('crack'); } else sfx(b.kind === 'pigeon' ? 'flap' : FS[b.kind] ? FS[b.kind][0] : Math.random() < .5 ? 'bin' : 'can', .8);
+  rushAll(had, z, v); if (b.kind === 'dog') { S.shake = Math.max(S.shake, .22); sfx('crack'); } else sfx(b.kind === 'pigeon' ? 'flap' : FS[b.kind] ? FS[b.kind][0] : Math.random() < .5 ? 'bin' : 'can', .8);
   const yarn = b.wave % 3 === 2; if (yarn) put('yarn', safe, z - v * .46, { up: 1, orb: b.kind === 'dream' }); else if (Math.random() < .5) fishLine(safe, z - v * .4, 3);
-  S.path.push({ d: S.dist - z, lane: safe, type, hold: yarn ? v * .56 : row?.wall === 'rift' ? TL * RIFT2 + 1.5 : 0 }); b.tx = LX[rnd([0, 1, 2])] * .6; const R = RAGES[b.kind]; b.next = R.rest - (1 - b.hp / foe().hp) * (S.ch ? .12 : .05);      // 血越少，攻擊越快
+  S.path.push({ d: S.dist - z, lane: safe, type, hold: yarn ? v * .56 : row?.wall === 'rift' ? 8 : 0 }); b.tx = LX[rnd([0, 1, 2])] * .6; const R = RAGES[b.kind]; b.next = R.rest - (1 - b.hp / foe().hp) * (S.ch ? .12 : .05);      // 血越少，攻擊越快
   if (b.mad) b.next *= R.fast; b.co = !yarn && !b.co && Math.random() < (b.mad ? R.mad : R.combo); if (b.co) b.next = R.gap; if (b.then) { b.co = true; b.next = Math.max(.74, R.gap + .1); }
 }
 function stepBoss(dt) {
@@ -940,7 +945,7 @@ function step(dt) {
   if (!cur.inf) { while (S.next - S.sd < FAR && S.next < cur.J - 13) spawnRow(); const left = cur.J - S.sd; if (S.turn && left <= 0) turn(S.turn); else if (left < -2.7) return die('wall'); }
   else { if (!S.b && S.sd > 24) startBoss(); if (S.b) { stepBoss(dt); if (mode !== 'play') return; } for (const q of cur.cs) if (q.s + CL < S.sd - 34) { q.s = Math.max(...cur.cs.map(a => a.s)) + CL; q.c.position.z = -q.s - CL; } }
   const dx = LX[S.lane] - S.x; S.x += Math.sign(dx) * Math.min(Math.abs(dx), 14.5 * dt);
-  for (const o of S.obs) { if (o.dash) dashStep(o); else o.z += mv + o.vz * dt; if (o.fly > 0) o.fly -= dt; }
+  for (const o of S.obs) { if (o.dash) dashStep(o); else if (o.rush) o.z = rushZ(o); else o.z += mv + o.vz * dt; if (o.fly > 0) o.fly -= dt; } if (S.b) crackle(dt);
   const f = floorAt(S.x, S.y); if (!S.onRamp) S.jbuf -= dt; S.sbuf -= dt; S.slide -= dt;                              // 在斜坡上按跳：先記住，一到車頂就跳
   if (S.jbuf > 0 && !S.air && !S.onRamp) { S.air = true; S.v = JV; S.jbuf = 0; S.slide = 0; sfx('jump'); }
   if (S.sbuf > 0) { if (S.air) { S.v = Math.min(S.v, -15); S.sbuf = .1; } else { S.slide = TUNE.slideTime; S.sbuf = 0; sfx('slide'); } }
@@ -1043,7 +1048,7 @@ const Shop = {
   draw() {
     $('have').innerHTML = `${BF}<span>${Purse.b}</span>`; $('tabs').innerHTML = Object.entries(SHOP).map(([k, v]) => `<button role="tab" data-k="${k}" aria-selected="${k === this.tab}">${v.name}</button>`).join('');
     $('goods').innerHTML = SHOP[this.tab].list.map(q => { const own = Purse.own.includes(q.id), on = Purse.on[this.tab] === q.id, lack = q.cost - Purse.b, put = on ? '拿下' : { pet: '帶著走', body: '穿上', head: '戴上' }[this.tab]; return `<li data-id="${q.id}" class="${this.try === q.id ? 'sel' : ''}"><p><b>${q.name}</b>${q.text}</p><button class="${on ? 'on' : ''}" ${!own && lack > 0 ? 'disabled' : ''} aria-label="${own ? put : `用 ${q.cost} 隻小蝴蝶換`}${q.name}">${own ? put : `<span class="bf">${BF}${q.cost}</span>`}</button></li>`; }).join('');
-    dress({ ...Purse.on, pet: '', [this.tab]: this.try });      // 挑頭飾和衣服時，守護神先讓開
+    dress({ ...Purse.on, [this.tab]: this.try });
   },
   tap(e) {                           // 點商品是試穿，點按鈕才會換
     const li = e.target.closest('li'), b = e.target.closest('button'), id = li?.dataset.id; if (!id) return; const q = SHOP[this.tab].list.find(x => x.id === id); this.try = id;
@@ -1136,7 +1141,8 @@ function show(t, dt) {
     const k = o.fly > 0 ? o.fly / .34 : 0; o.m.position.set(mix(LX[o.lane], o.fx || 0, k), k * 3 + Math.sin(k * Math.PI) * 1.2, o.z + k * (o.fz || 0)); if (o.full) o.m.position.x = 0;
     if (o.kind === 'auto') o.m.position.y += .012 * Math.sin(t * 21 + o.lane); else if (o.kind === 'scoot') o.m.position.x += .05 * Math.sin(t * 9); else if (o.kind === 'yarn') { o.m.position.y = .85 + .12 * Math.sin(t * 5); o.m.rotation.y = Math.sin(t * 3) * .5; } else if (o.kind === 'can') { o.m.position.y += .48; o.m.rotation.x = t * 14; } else if (o.kind === 'orange' || o.kind === 'tako') { o.m.position.y += .5; o.m.rotation.x = t * 11; } else if (o.dash) { const w = o.dash === 2; o.m.position.x += (w ? .1 : .04) * Math.sin(t * (w ? 60 : 24) + o.lane); o.m.rotation.x = w ? -.1 : o.dash === 3 ? .07 : 0; } else if (o.kind === 'tent') o.m.rotation.z = .1 * Math.sin(t * 4 + o.lane); else if (o.kind === 'claw' || o.kind === 'sweep') o.m.position.y += Math.max(0, (-o.z - 14) * .35); else if (o.kind === 'bird') { o.m.position.y += 1.45; o.m.rotation.y = Math.PI; const a = Math.sin(t * 22 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
   }
-  for (const o of S.obs) if (o.drop) { const q = (o.D - S.dist) / o.v0, k = clamp((q - .5) / .5, 0, 1); o.m.position.y += k * (2 - k) * 9; if (o.drop === 1 && k === 0) { o.drop = 2; burst(LX[o.lane], .2, o.z, 9, '#b9b4aa', .9); if (o.lead) { sfx('thud', .9); S.shake = Math.max(S.shake, .16); } } } else if (o.kind === 'dive') { o.m.position.y += o.dash === 3 ? .75 : 1.3 + .12 * Math.sin(t * 9); o.m.rotation.set(o.dash === 3 ? -.25 : 0, Math.PI, 0); const a = o.dash === 3 ? .75 : Math.sin(t * 20 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
+  for (const o of S.obs) if (o.rush && o.kind === 'bag') { o.m.position.y += Math.abs(Math.sin(t * 13 + o.lane)) * .3; o.m.rotation.z = Math.sin(t * 13 + o.lane) * .25; } else if (o.dash === 2 && (WALL.has(o.kind) && o.kind !== 'dive')) o.m.position.x += .07 * Math.sin(t * 55 + o.lane); 
+  for (const o of S.obs) if (o.drop) { const q = (o.D - S.dist) / o.v0, k = clamp((q - DASH.stop) / .45, 0, 1); o.m.position.y += k * (2 - k) * 9; if (o.drop === 1 && k === 0) { o.drop = 2; burst(LX[o.lane], .2, o.z, 9, '#b9b4aa', .9); if (o.lead) { sfx('thud', .9); S.shake = Math.max(S.shake, .16); } } } else if (o.kind === 'dive') { o.m.position.y += o.dash === 3 ? .75 : 1.3 + .12 * Math.sin(t * 9); o.m.rotation.set(o.dash === 3 ? -.25 : 0, Math.PI, 0); const a = o.dash === 3 ? .75 : Math.sin(t * 20 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
   showWarns(t);
   for (const h of S.shots) { near.add(h.m); const b = S.b || { x: 0, z: -30 }; h.m.position.set(mix(h.x, b.x, h.t), 1 + Math.sin(h.t * Math.PI) * 3 + h.t * 2.6, mix(-1, b.z + 1, h.t)); h.m.rotation.x = -h.t * 14; }
   let n = 0; for (const f of S.fishes) if (!f.got && n < FN) { Q.makeRotationY(t * 2.6 + f.x); Q.scale(Q2.setScalar(1.25)); Q.setPosition(f.x, f.y + .06 * Math.sin(t * 4 + n), f.z); fishM.setMatrixAt(n++, Q); } fishM.count = n; fishM.instanceMatrix.needsUpdate = true;
