@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #boss b{display:flex;gap:5px;justify-content:center;margin-top:3px}#boss i{width:34px;height:13px;border-radius:5px;background:#0b1a2c99;border:2px solid #fff}#boss i.on{background:#ff4b4b}
 #arrow{position:fixed;left:0;right:0;top:34%;display:flex;justify-content:center;gap:40px;pointer-events:none}
 #arrow svg{width:104px;height:104px;fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 4px #0b1a2c)}
-#pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#pick button{padding:6px 18px;font-size:16px}
+#pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#pick span{width:100%;font-size:15px}#pick button{padding:6px 18px;font-size:16px}
 #en{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:15px}
 #bar{width:min(36vw,170px);height:14px;border-radius:9px;background:#0b1a2c88;padding:3px}
 #bar i{display:block;height:100%;border-radius:6px;background:#8ddc5a}
@@ -512,6 +512,16 @@ proto.tent = () => { const B = new Batch(); for (let k = 0; k < 9; k++) { const 
 const tin = (B, x, y, z, c, r = .42, h = .62) => { B.add('paint', cyl(r, r, h, 20), x, y, z, c); for (const s of [-1, 1]) B.add('metal', cyl(r + .02, r + .02, .06, 20), x, y + s * h / 2, z, '#d5dadc'); B.add('matte', cyl(r + .006, r + .006, h * .4, 20), x, y, z, '#fff4d8'); };
 proto.tower = i => { const B = new Batch(), c = ['#d8473a', '#2f8f5b', '#3b78ad', '#f2c230']; for (const x of [-.44, .44]) for (let k = 0; k < 2; k++) tin(B, x, .34 + k * .66, 0, c[(k * 2 + i + (x > 0)) % 4]); for (let k = 0; k < 2; k++) tin(B, 0, 1.66 + k * .66, 0, c[(k + i) % 4]); return B.build(); };
 const car = (B, y, z, k, col) => { B.add('paint', rbox(1.2 * k, .34 * k, 1.9 * k, .1 * k), 0, y + .42 * k, z, col); B.add('glass', rbox(.82 * k, .3 * k, .85 * k, .1 * k), 0, y + .7 * k, z - .15 * k, '#22313c'); B.add('paint', box(.3 * k, .02, 1.92 * k), 0, y + .6 * k, z, '#fff'); B.add('paint', box(1.2 * k, .06 * k, .3 * k), 0, y + .92 * k, z - .85 * k, '#1e1e20'); for (const s of [-1, 1]) { B.add('head', ball(.1 * k), s * .42 * k, y + .44 * k, z + .95 * k, '#fff'); for (const q of [-.6, .6]) B.add('soft', cyl(.28 * k, .28 * k, .26 * k, 18).rotateZ(Math.PI / 2), s * .62 * k, y + .28 * k, z + q * k, '#1b1b1e'); } B.add('metal', cyl(.015 * k, .015 * k, .7 * k, 6), .45 * k, y + .95 * k, z - .7 * k, '#ddd'); };
+proto.auto = i => {                  // 迎面開來的汽車：計程車、銀色轎車、藍色轎車；車頭朝 +z
+  const B = new Batch(), col = ['#f6c21c', '#c9ced3', '#2f6aa8'][i], S2 = [-1, 1];
+  B.add('paint', rbox(1.72, .56, 4, .16), 0, .62, 0, col); B.add('soft', rbox(1.66, .2, 3.8, .06), 0, .36, 0, '#26282c');
+  B.add('glass', rbox(1.42, .5, 2.1, .2), 0, 1.08, -.3, '#22313c'); B.add('paint', rbox(1.36, .1, 1.5, .05), 0, 1.36, -.35, col); for (const x of S2) for (const z of [-1.18, -.35, .52]) B.add('paint', box(.05, .46, .09), x * .7, 1.08, z, col);
+  for (const x of S2) { for (const z of [-1.22, 1.22]) { B.add('soft', cyl(.33, .33, .24, 22).rotateZ(Math.PI / 2), x * .76, .33, z, '#1a1a1d'); B.add('metal', cyl(.19, .19, .26, 14).rotateZ(Math.PI / 2), x * .76, .33, z, '#c3c8cc'); }
+    B.add('head', rbox(.36, .17, .08, .04), x * .6, .7, 1.98, '#fff'); B.add('halo', new T.PlaneGeometry(1.5, 1.5), x * .6, .7, 2.08, '#ffe9b8'); B.add('tail', rbox(.34, .14, .06, .03), x * .62, .72, -1.99, '#d8281c'); B.add('paint', rbox(.14, .14, .2, .05), x * .92, .98, .62, col); }
+  B.add('soft', rbox(.72, .16, .06, .03), 0, .62, 2, '#202327'); B.add('matte', box(.44, .15, .03), 0, .42, 1.98, '#f4f4ee'); B.add('metal', box(1.5, .05, .05), 0, .5, 2, '#d5dade');
+  if (!i) { B.add('lamp', rbox(.5, .17, .2, .05), 0, 1.5, -.3, '#fff3c4'); for (const x of S2) B.add('paint', box(.02, .1, 2.2), x * .865, .66, -.1, '#1e1e20'); }
+  return B.build();
+};
 proto.rc = i => { const B = new Batch(); car(B, 0, 0, .82, ['#e23b2e', '#2f7fd0'][i]); return B.build(); };
 for (const [k, y, c] of [['beamL', .42, '#ff3b30'], ['beamH', 1.35, '#36d0ff']]) proto[k] = () => { const B = new Batch(); for (const x of [-3.55, 3.55]) { B.add('paint', rbox(.34, y + .4, .34, .06), x, (y + .4) / 2, 0, '#f1f3f4'); B.add('metal', cyl(.14, .14, .4, 12).rotateZ(Math.PI / 2), x, y, 0, '#33383c'); } B.add(k === 'beamL' ? 'laserR' : 'laserB', cyl(.09, .09, 7, 10).rotateZ(Math.PI / 2), 0, y, 0, c); B.add('halo', new T.PlaneGeometry(8, 1.3), 0, y, .1, c); if (k === 'beamH') B.add('laserB', cyl(.09, .09, 7, 10).rotateZ(Math.PI / 2), 0, 1.75, 0, c); return B.build(); };
 M.laserR = std({ emissive: '#ff2014', emissiveIntensity: 1.5 }); M.laserB = std({ emissive: '#0a8cff', emissiveIntensity: 1.5 });
@@ -636,7 +646,7 @@ function reset(ch = 0, boss = false) {
   if (S) clearShots();
   $('sign').hidden = true; if (S) S.obs.forEach(give); drop(old); const c0 = cur; cur = old = null; drop(c0); yaw = 0;
   const C0 = CH[ch] || { speed: 19 + Math.min(6, round * .8) }, th = thOf(ch), N = segsN(ch);
-  S = { ch, t: 0, dist: 0, sd: 0, turns: 0, turn: 0, speed: C0.speed + (boss ? 2 : 0), fish: 0, x: 0, lane: 1, prev: 1, y: 0, v: 0, air: false, slide: 0, jbuf: 0, sbuf: 0, st: 100, obs: [], fishes: [], shots: [], next: 42, safe: 1, solid: [0, 0, 0], clear: [0, 0, 0], path: [], rn: 0, tl: [-1, -1, -1], ph: 0, sky: th, barked: false, deadAt: 0, shake: 0, dogZ: 9, b: null, fall: 0 };
+  S = { ch, t: 0, dist: 0, sd: 0, turns: 0, turn: 0, speed: C0.speed + (boss ? 2 : 0), fish: 0, x: 0, lane: 1, prev: 1, y: 0, v: 0, air: false, slide: 0, jbuf: 0, sbuf: 0, st: 100, obs: [], fishes: [], shots: [], next: 42, safe: 1, solid: [0, 0, 0], clear: [0, 0, 0], path: [], rn: 0, tl: [-1, -1, -1], drv: [-1, -1, -1], ph: 0, sky: th, barked: false, deadAt: 0, shake: 0, dogZ: 9, b: null, fall: 0 };
   cur = seg(th, new T.Matrix4(), true, boss); if (boss) S.turns = N; fillSeg(cur, !boss && N <= 1, th); $('ink').className = '';
   for (const o of [kingB, garb]) o.visible = false; bell.visible = ch === 3; island.on = ch === 0 && !boss; if (boss) startBoss();
 }
@@ -653,7 +663,7 @@ function spawnRow() {
   if (Math.random() < .12 + t * .12 && !S.solid.some(Boolean) && !S.clear.some(Boolean)) {                 // 整條路裂開，一定要跳
     gapAt(1, z, true); fishLine(S.safe, z + 3.4, 4, .9, 1.5); S.path.push({ d: S.dist + S.next - S.sd, lane: S.safe, type: 'low' }); S.next += gap; return;
   }
-  const safe = pickSafe(), r = Math.random(), type = r < .1 - t * .08 ? 'none' : r < .5 ? 'low' : r < .72 ? 'gap' : 'duck';
+  const safe = pickSafe(), r = Math.random(), type = S.drv[safe] >= S.rn || r < .1 - t * .08 ? 'none' : r < .5 ? 'low' : r < .72 ? 'gap' : 'duck';
   if (type === 'gap') gapAt(safe, z); else if (type !== 'none') put(type, safe, z);
   S.path.push({ d: S.dist + S.next - S.sd, lane: safe, type: type === 'gap' ? 'low' : type });
   if (type === 'low' || type === 'gap') fishLine(safe, z + 3.4, 4, .9, 1.5); else if (Math.random() < .6 || S.st < 55) fishLine(safe, z - 4, Math.max(2, Math.min(5, gap / 1.7 - 4 | 0)));
@@ -663,8 +673,9 @@ function spawnRow() {
     if (q < .22 && room > n * TL) { for (let i = 0; i < n; i++) put('truck', l, z - i * TL, { len: TL }); put('ramp', l, z, { len: 3.4 }); fishLine(l, z - 3, n * 2, TOP + .55); S.solid[l] = 1; }
     else if (q < .34 && room > n * TL && rl > 1) { put('rift', l, z, { len: rl * TL }); S.solid[l] = 1; }                 // 整條軌道裂開
     else if (q < .4 && room > TL * 2) { put('rift', l, z, { len: TL * 2 }); S.tl[l] = S.rn + 1; }
-    else if (q < .52 && room > 0) put('truck', l, z, { len: TL }); else if (q < .63 && late && -zs + S.sd < cur.J - 8) { put('scoot', l, zs, { vz }); S.clear[l] = 3; }
-    else if (q < .78) gapAt(l, z); else if (q < .88) put('low', l, z); else if (q < .95) put('duck', l, z);
+    else if (q < .52 && room > 0) put('truck', l, z, { len: TL }); else if (q < .6 && late && -zs + S.sd < cur.J - 8) { put('scoot', l, zs, { vz }); S.clear[l] = 3; S.drv[l] = S.rn + 3; }
+    else if (q < .72 && late && -zs + S.sd < cur.J - 12) { put('auto', l, zs - 2.05, { vz }); S.clear[l] = 3; S.drv[l] = S.rn + 3; }      // 車頭剛好在這一排遇到貓
+    else if (q < .82) gapAt(l, z); else if (q < .9) put('low', l, z); else if (q < .95) put('duck', l, z);
   }
   S.next += gap;
 }
@@ -686,7 +697,7 @@ function move(d) {
 }
 function jump() { if (mode === 'play') { S.jbuf = .16; S.sbuf = 0; } }
 function slide() { if (mode === 'play') { S.sbuf = .2; S.jbuf = 0; } }
-const FAIL = { truck: '撞到貨車了', low: '撞到障礙物了', duck: '撞到曬衣竿了', scoot: '撞到機車了', bag: '踩到垃圾袋了', can: '被桶子撞到了', bird: '被鴿子撞到了', gap: '掉進裂縫了', wall: '沒轉彎，撞牆了', dog: '被柴犬追上了', rift: '掉進長裂縫了', swell: '被大浪沖走了', orange: '被橘子撞到了', tako: '被章魚燒撞到了', sweep: '被觸手掃到了', tent: '撞到觸手了', tower: '撞到罐頭塔了', rc: '被遙控車撞到了', beamL: '碰到低的雷射了', beamH: '碰到高的雷射了', claw: '撞到噩夢的爪子了', dream: '被噩夢抓到了' };
+const FAIL = { truck: '撞到貨車了', low: '撞到障礙物了', duck: '撞到曬衣竿了', scoot: '撞到機車了', auto: '撞到汽車了', bag: '踩到垃圾袋了', can: '被桶子撞到了', bird: '被鴿子撞到了', gap: '掉進裂縫了', wall: '沒轉彎，撞牆了', dog: '被柴犬追上了', rift: '掉進長裂縫了', swell: '被大浪沖走了', orange: '被橘子撞到了', tako: '被章魚燒撞到了', sweep: '被觸手掃到了', tent: '撞到觸手了', tower: '撞到罐頭塔了', rc: '被遙控車撞到了', beamL: '碰到低的雷射了', beamH: '碰到高的雷射了', claw: '撞到噩夢的爪子了', dream: '被噩夢抓到了' };
 
 /* ---------- 老大戰 ---------- */
 const FS = { capy: ['land', .6], octo: ['lane', .6], doc: ['can', .9], kid: ['horn', 1.6], robo: ['yarn', .6], dream: ['crack', .7] };
@@ -761,6 +772,7 @@ function step(dt) {
     else if (o.kind === 'can') hit = ax < .95 && Math.abs(o.z) < .7 && S.y < .75;
     else if (o.kind === 'duck' || o.kind === 'bird') hit = ax < .95 && Math.abs(o.z) < .5 && head > .92 && S.y < 2.3;
     else if (o.kind === 'scoot') hit = ax < .8 && Math.abs(o.z) < 1.1 && S.y < 1.7;
+    else if (o.kind === 'auto') { hit = ax < 1.05 && Math.abs(o.z) < 2.05 && S.y < 1.45; if (!o.beep && o.z > -S.speed * 1.5) { o.beep = true; if (ax < 3.2) sfx('horn', .3, 1.35); } }
     else if (o.kind === 'gap') hit = (o.full || ax < .9) && Math.abs(o.z) < .95 && !S.air && S.y < .1;
     else if (o.kind === 'rift') hit = ax < .82 && o.z > -.2 && o.z - o.len < .2 && !S.air && S.y < .1;
     else if (WALL.has(o.kind)) hit = ax < .95 && Math.abs(o.z) < .7 && S.y < 2.6;
@@ -784,23 +796,23 @@ function story(c, ms) { $('cap').innerHTML = `<b>${c.name}</b><span>${c.text}</s
 function panel(t, m, go, f, m2) { $('ttl').textContent = t; $('msg').textContent = m; $('go').textContent = go; $('go').hidden = false; onGo = f; mode = m2; ui(); }
 function ui() {
   song(); const p = mode === 'play'; $('panel').hidden = p || busy; if (!p) $('cap').hidden = true; $('pause').hidden = $('en').hidden = !p; $('how').hidden = mode !== 'title'; $('best').textContent = '最高 ' + best; if (!p) $('sign').hidden = $('arrow').hidden = true; hpUi();
-  const dr = mode === 'over' && S.ch === 3; $('pick').hidden = !dr && (mode !== 'title' || !open); $('top').hidden = mode !== 'over' || !Board.cand; if (dr) $('pick').innerHTML = `<button data-r="${round}">練習打${EB[round % 6].bn}（不計分）</button>`; if (mode === 'title' && open) $('pick').innerHTML = CH.slice(0, open + 1).map((c, i) => `<button data-c="${i}">${c.name.slice(0, 3)}</button>`).join('') + (open > 2 ? '<button data-c="3">無盡模式</button>' : '');
+  $('score').hidden = $('best').hidden = drill && mode !== 'title'; const dr = mode === 'over' && (drill || S.ch === 3); $('pick').hidden = !dr && (mode !== 'title' || !open); $('top').hidden = mode !== 'over' || drill || !Board.cand; if (dr) $('pick').innerHTML = drill ? '<button>正式開始（從第一章）</button>' : `<button data-r="${round}">練習打${EB[round % 6].bn}（不計分）</button>`; if (mode === 'title' && open) $('pick').innerHTML = '<span>練習（不計分、不上榜）</span>' + CH.slice(0, open + 1).map((c, i) => `<button data-c="${i}">${c.name.slice(0, 3)}</button>`).join('') + (open > 2 ? '<button data-c="3">無盡模式</button>' : '');
 }
 async function prep(ch) {          // 第一次進入新街區時才蓋房子
   const th = ch % 3, need = ch === 3 ? [0, 1, 2] : [th]; for (const k of need) if (!themes[k]) { const a = []; for (let i = 0; i < 4; i++) { a.push(street(101 + i * 37 + k * 1000, k)); if (mode === 'load') { $('msg').textContent = `正在佈置街道… ${(i + 1) * 25}%`; await new Promise(r => setTimeout(r)); } } themes[k] = a; }
 }
 function snap() { for (let i = 0; i < 50; i++) light(.5); bakeEnv(); envT = 0; const t = S.ch < 3 ? [S.ch] : [0, 1, 2]; if (!warmed.has(t.length > 1 ? 3 : t[0])) { warmed.add(t.length > 1 ? 3 : t[0]); warm(t); } }
 const warmed = new Set();
-async function title() { mode = 'load'; carry = round = 0; drill = false; await prep(0); reset(0); snap(); panel('小豆豆的流浪冒險', open ? '從分隔島，跑到有家的地方' : '吃小魚補體力，別被狗追上', open && open < 3 ? '繼續第' + '一二三'[open] + '章' : '開始', () => goTo(open < 3 ? open : 0), 'title'); }
+async function title() { mode = 'load'; carry = round = 0; drill = false; await prep(0); reset(0); snap(); panel('小豆豆的流浪冒險', open ? '從第一章一路跑，分數才會上榜' : '吃小魚補體力，別被狗追上', '開始', () => { carry = round = 0; drill = false; goTo(0); }, 'title'); }
 async function goTo(ch, boss = false) {            // 不停下來，直接接到下一章；3 是無盡模式
   if (busy) return; busy = true; wake(); pre('m' + thOf(ch)); pre(ch < 3 ? 'b' + ch : EB[round % 6].tune); mode = 'go'; ui(); $('cover').className = 'on'; await wait(360); mode = 'load';
   await prep(ch); reset(ch, boss); snap(); if (!boss) S.next = ch === 0 ? 78 : 84; busy = false; intro = 1; play(); view(9, 0); cp.copy(ca); cl.copy(cb); if (!boss) { const n = EB[round % 6]; story(ch < 3 ? CH[ch] : round ? { name: `下一隻：${n.bn}`, text: `難度 ${n.lv}。${n.tip}。` } : FREE, ch === 3 && !round ? 8000 : 5500); } await wait(60); $('cover').className = ''; if (document.hidden) pause(true);
 }
 function play() { wake(); mode = 'play'; ui(); }
 function die(w) {
-  mode = 'over'; S.deadAt = performance.now(); S.why = w; S.shake = .5; if (w === 'gap' || w === 'rift') { sfx('fall'); sfx('thud', .8, 1, .7); } else if (w === 'dream') { sfx('gong', 1, .6); } else if (w === 'dog') { sfx('bark'); sfx('bark', 1, .95, .3); } else { sfx('crash'); if (w === 'truck' || w === 'scoot' || w === 'can') sfx('metal', .8, 1, .04); } sfx('lose', .8, 1, .55); const sc = score(), rec = sc > best && !drill; if (rec) { best = sc; store.set('cat3d-best', best); }
-  const ch = S.ch, boss = !!S.b; Board.offer(sc); if (ch === 3) return panel(FAIL[w], drill ? '練習不計分' : `${rec ? '新紀錄！' : ''}${sc} 分，打敗 ${round} 隻王`, '從頭再跑', () => { if (performance.now() - S.deadAt < 450) return; carry = round = 0; drill = false; goTo(3); }, 'over');
-  panel(FAIL[w], boss ? `${CH[ch].bn}還剩 ${S.b.hp} 格血，會從老大這裡重新開始` : `${rec ? '新紀錄！' : ''}${sc} 分，吃了 ${S.fish} 條小魚`, boss ? '再挑戰一次' : '再跑一次', () => { if (performance.now() - S.deadAt < 450) return; reset(ch, boss); play(); intro = 1; }, 'over');
+  mode = 'over'; S.deadAt = performance.now(); S.why = w; S.shake = .5; if (w === 'gap' || w === 'rift') { sfx('fall'); sfx('thud', .8, 1, .7); } else if (w === 'dream') { sfx('gong', 1, .6); } else if (w === 'dog') { sfx('bark'); sfx('bark', 1, .95, .3); } else { sfx('crash'); if (w === 'truck' || w === 'scoot' || w === 'auto' || w === 'can') sfx('metal', .8, 1, .04); } sfx('lose', .8, 1, .55); const sc = score(), rec = sc > best && !drill; if (rec) { best = sc; store.set('cat3d-best', best); }
+  const ch = S.ch, boss = !!S.b; Board.offer(sc); if (ch === 3) return panel(FAIL[w], drill ? '練習不計分' : `${rec ? '新紀錄！' : ''}${sc} 分，打敗 ${round} 隻王`, drill ? '再練一次' : '從第一章再跑', () => { if (performance.now() - S.deadAt < 450) return; carry = 0; if (drill) return goTo(3, boss); round = 0; goTo(0); }, 'over');
+  panel(FAIL[w], boss ? `${CH[ch].bn}還剩 ${S.b.hp} 格血，會從老大這裡重新開始` : drill ? '練習不計分' : `${rec ? '新紀錄！' : ''}${sc} 分，吃了 ${S.fish} 條小魚`, boss ? '再挑戰一次' : '再跑一次', () => { if (performance.now() - S.deadAt < 450) return; reset(ch, boss); play(); intro = 1; }, 'over');
 }
 function win() {
   const ch = S.ch; if (ch === 3) { S.dist += EB[round % 6].lv * 100; round++; } const sc = score(); if (sc > best && !drill) { best = sc; store.set('cat3d-best', best); }
@@ -882,7 +894,7 @@ function show(t, dt) {
   const zs = cur.cs.map(q => -q.s - CL + LAMP + S.sd).filter(z => z < 5 && z > -45).sort((a, b) => b - a); lamps.forEach((l, i) => { const z = zs[i] ?? -60; l.position.set(-2.1, 5.3, z); l.intensity = now.night * 120 * clamp((z + 45) / 14, 0, 1); });
   for (const o of S.obs) {
     const k = o.fly > 0 ? o.fly / .34 : 0; o.m.position.set(mix(LX[o.lane], o.fx || 0, k), k * 3 + Math.sin(k * Math.PI) * 1.2, o.z + k * (o.fz || 0)); if (o.full) o.m.position.x = 0;
-    if (o.kind === 'scoot') o.m.position.x += .05 * Math.sin(t * 9); else if (o.kind === 'yarn') { o.m.position.y = .85 + .12 * Math.sin(t * 5); o.m.rotation.y = Math.sin(t * 3) * .5; } else if (o.kind === 'can') { o.m.position.y += .48; o.m.rotation.x = t * 14; } else if (o.kind === 'orange' || o.kind === 'tako') { o.m.position.y += .5; o.m.rotation.x = t * 11; } else if (o.kind === 'rc') o.m.position.x += .06 * Math.sin(t * 24 + o.lane); else if (o.kind === 'tent') o.m.rotation.z = .1 * Math.sin(t * 4 + o.lane); else if (o.kind === 'claw' || o.kind === 'sweep') o.m.position.y += Math.max(0, (-o.z - 14) * .35); else if (o.kind === 'bird') { o.m.position.y += 1.45; o.m.rotation.y = Math.PI; const a = Math.sin(t * 22 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
+    if (o.kind === 'auto') o.m.position.y += .012 * Math.sin(t * 21 + o.lane); else if (o.kind === 'scoot') o.m.position.x += .05 * Math.sin(t * 9); else if (o.kind === 'yarn') { o.m.position.y = .85 + .12 * Math.sin(t * 5); o.m.rotation.y = Math.sin(t * 3) * .5; } else if (o.kind === 'can') { o.m.position.y += .48; o.m.rotation.x = t * 14; } else if (o.kind === 'orange' || o.kind === 'tako') { o.m.position.y += .5; o.m.rotation.x = t * 11; } else if (o.kind === 'rc') o.m.position.x += .06 * Math.sin(t * 24 + o.lane); else if (o.kind === 'tent') o.m.rotation.z = .1 * Math.sin(t * 4 + o.lane); else if (o.kind === 'claw' || o.kind === 'sweep') o.m.position.y += Math.max(0, (-o.z - 14) * .35); else if (o.kind === 'bird') { o.m.position.y += 1.45; o.m.rotation.y = Math.PI; const a = Math.sin(t * 22 + o.lane) * .7; o.m.children[1].rotation.z = -a; o.m.children[2].rotation.z = a; }
   }
   for (const h of S.shots) { near.add(h.m); const b = S.b || { x: 0, z: -30 }; h.m.position.set(mix(h.x, b.x, h.t), 1 + Math.sin(h.t * Math.PI) * 3 + h.t * 2.6, mix(-1, b.z + 1, h.t)); h.m.rotation.x = -h.t * 14; }
   let n = 0; for (const f of S.fishes) if (!f.got && n < FN) { Q.makeRotationY(t * 2.6 + f.x); Q.scale(Q2.setScalar(1.25)); Q.setPosition(f.x, f.y + .06 * Math.sin(t * 4 + n), f.z); fishM.setMatrixAt(n++, Q); } fishM.count = n; fishM.instanceMatrix.needsUpdate = true;
@@ -935,14 +947,14 @@ document.addEventListener('touchmove', e => { if (e.cancelable && !e.target.clos
 let g0 = null; $('cv').addEventListener('pointerdown', e => { wake(); g0 = { x: e.clientX, y: e.clientY, done: false }; });
 addEventListener('pointermove', e => { if (!g0 || g0.done) return; const x = e.clientX - g0.x, y = e.clientY - g0.y; if (Math.max(Math.abs(x), Math.abs(y)) < 26) return; g0.done = true; if (Math.abs(x) > Math.abs(y)) move(Math.sign(x)); else y < 0 ? jump() : slide(); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { g0 = null; });
-$('go').addEventListener('click', e => { e.currentTarget.blur(); act(); }); $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; b.blur(); sfx('ui'); if (mode === 'title') goTo(+b.dataset.c); else if (mode === 'over') { carry = 0; drill = true; round = +b.dataset.r; goTo(3, true); } });
+$('go').addEventListener('click', e => { e.currentTarget.blur(); act(); }); $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; b.blur(); sfx('ui'); carry = 0; if (mode === 'title') { round = 0; drill = true; goTo(+b.dataset.c); } else if (mode === 'over') { if (drill) { round = 0; drill = false; goTo(0); } else { drill = true; round = +b.dataset.r; goTo(3, true); } } });
 $('pause').addEventListener('click', e => { e.currentTarget.blur(); pause(true); });
 function sndUi() { $('wave').style.display = mute ? 'none' : ''; $('snd').setAttribute('aria-label', mute ? '開啟聲音' : '關閉聲音'); }
 $('snd').addEventListener('click', e => { mute = !mute; if (master) master.gain.value = mute ? 0 : 1; store.set('cat3d-mute', mute ? '1' : '0'); sndUi(); wake(); sfx('ui'); e.currentTarget.blur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(true); ac?.suspend(); } else if (mode !== 'pause') ac?.resume(); }); addEventListener('blur', () => { if (!byTouch) pause(true); }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size);
 
 /* ================= 開場 ================= */
-Object.assign(NV, { rift: 7, swell: 1, orange: 1, tako: 1, sweep: 1, tent: 1, tower: 2, rc: 2, beamL: 1, beamH: 1, claw: 1, orb: 1, gap: 2, bag: 2, can: 1, yarn: 1, bird: 2 }); for (const k in NV) for (let i = 0; i < NV[k]; i++) { PR[k + i] = proto[k](i); pool[k + i] = []; }
+Object.assign(NV, { rift: 7, swell: 1, orange: 1, tako: 1, sweep: 1, tent: 1, tower: 2, rc: 2, beamL: 1, beamH: 1, claw: 1, orb: 1, gap: 2, bag: 2, can: 1, yarn: 1, bird: 2, auto: 3 }); for (const k in NV) for (let i = 0; i < NV[k]; i++) { PR[k + i] = proto[k](i); pool[k + i] = []; }
 garb.scale.setScalar(1.55); scene.add(kingB, garb); sndUi(); size();
 (async () => {
   addEventListener('load', loadAudio); await title(); Board.link(); requestAnimationFrame(frame); if (document.readyState === 'complete') loadAudio();
