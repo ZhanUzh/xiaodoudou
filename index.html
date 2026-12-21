@@ -116,14 +116,14 @@ const TUNE = {
 /* 商城：每 300 分得到一隻小蝴蝶；cost 是要幾隻小蝴蝶才能換 */
 const PER = 300, SHOP = {
   head: { name: '頭飾', list: [
-    { id: 'flower', name: '小黃花花圈', text: '分隔島上開的小黃花', cost: 2 }, { id: 'onion', name: '三星蔥髮夾', text: '宜蘭最好吃的蔥', cost: 3 },
-    { id: 'straw', name: '斗笠', text: '遮太陽也擋雨', cost: 5 }, { id: 'crown', name: '金色皇冠', text: '跑最遠的貓才戴得起', cost: 12 }] },
+    { id: 'flower', name: '小黃花花圈', text: '分隔島上開的小黃花', cost: 8 }, { id: 'onion', name: '三星蔥髮夾', text: '宜蘭最好吃的蔥', cost: 12 },
+    { id: 'straw', name: '斗笠', text: '遮太陽也擋雨', cost: 20 }, { id: 'crown', name: '金色皇冠', text: '跑最遠的貓才戴得起', cost: 48 }] },
   body: { name: '衣服', list: [
-    { id: 'bag', name: '小書包', text: '裡面都是小魚乾', cost: 4 }, { id: 'rain', name: '黃色小雨衣', text: '宜蘭下雨也不怕', cost: 6 },
-    { id: 'vest', name: '台灣花布背心', text: '紅底大花，阿嬤做的', cost: 8 }, { id: 'cape', name: '紅色小披風', text: '跑起來會飄', cost: 10 }] },
+    { id: 'bag', name: '小書包', text: '裡面都是小魚乾', cost: 16 }, { id: 'rain', name: '黃色小雨衣', text: '宜蘭下雨也不怕', cost: 24 },
+    { id: 'vest', name: '台灣花布背心', text: '紅底大花，阿嬤做的', cost: 32 }, { id: 'cape', name: '紅色小披風', text: '跑起來會飄', cost: 40 }] },
   pet: { name: '守護神', list: [
-    { id: 'jingle', name: '小鈴鐺精靈', text: '附近的小魚會自動飛過來', cost: 12 }, { id: 'tudi', name: '小土地公', text: '體力掉得比較慢', cost: 14 },
-    { id: 'lucky', name: '招財貓', text: '每拿到兩隻小蝴蝶，多送一隻', cost: 16 }, { id: 'blue', name: '藍色大蝴蝶', text: '每趟幫你擋一次撞擊', cost: 20 }] }
+    { id: 'jingle', name: '小鈴鐺精靈', text: '附近的小魚會自動飛過來', cost: 48 }, { id: 'tudi', name: '小土地公', text: '體力掉得比較慢', cost: 56 },
+    { id: 'lucky', name: '招財貓', text: '每拿到兩隻小蝴蝶，多送一隻', cost: 64 }, { id: 'blue', name: '藍色大蝴蝶', text: '每趟幫你擋一次撞擊', cost: 80 }] }
 };
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
