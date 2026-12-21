@@ -82,7 +82,7 @@ h1{text-wrap:balance;font-size:clamp(34px,8.5vw,52px);line-height:1.05;margin:0 
   <ul id="how" hidden><li>左右滑或 ← →：換軌道、路口轉彎</li><li>上滑或 ↑：跳</li><li>下滑或 ↓：滑行</li></ul>
 </div>
 <div id="board" role="dialog" aria-modal="true" aria-labelledby="bt" hidden><div>
-  <header><h2 id="bt">排行榜</h2><button id="shut">關閉</button></header>
+  <header><h2 id="bt">排行榜前 10 名</h2><button id="shut">關閉</button></header>
   <p id="bmsg" role="status"></p>
   <ol id="rows"></ol>
   <form id="nameForm" hidden><label for="nick">排行榜上的名字（大家都看得到，建議用暱稱）</label><div><input id="nick" maxlength="10" autocomplete="off" placeholder="例如：豆豆粉絲"><button>儲存</button></div></form>
@@ -782,7 +782,7 @@ function story(c, ms) { $('cap').innerHTML = `<b>${c.name}</b><span>${c.text}</s
 function panel(t, m, go, f, m2) { $('ttl').textContent = t; $('msg').textContent = m; $('go').textContent = go; $('go').hidden = false; onGo = f; mode = m2; ui(); }
 function ui() {
   song(); const p = mode === 'play'; $('panel').hidden = p || busy; if (!p) $('cap').hidden = true; $('pause').hidden = $('en').hidden = !p; $('how').hidden = mode !== 'title'; $('best').textContent = '最高 ' + best; if (!p) $('sign').hidden = $('arrow').hidden = true; hpUi();
-  const dr = mode === 'over' && S.ch === 3; $('pick').hidden = !dr && (mode !== 'title' || !open); $('top').hidden = mode !== 'title' && mode !== 'over'; if (dr) $('pick').innerHTML = `<button data-r="${round}">練習打${EB[round % 6].bn}（不計分）</button>`; if (mode === 'title' && open) $('pick').innerHTML = CH.slice(0, open + 1).map((c, i) => `<button data-c="${i}">${c.name.slice(0, 3)}</button>`).join('') + (open > 2 ? '<button data-c="3">無盡模式</button>' : '');
+  const dr = mode === 'over' && S.ch === 3; $('pick').hidden = !dr && (mode !== 'title' || !open); $('top').hidden = mode !== 'over' || !Board.cand; if (dr) $('pick').innerHTML = `<button data-r="${round}">練習打${EB[round % 6].bn}（不計分）</button>`; if (mode === 'title' && open) $('pick').innerHTML = CH.slice(0, open + 1).map((c, i) => `<button data-c="${i}">${c.name.slice(0, 3)}</button>`).join('') + (open > 2 ? '<button data-c="3">無盡模式</button>' : '');
 }
 async function prep(ch) {          // 第一次進入新街區時才蓋房子
   const th = ch % 3, need = ch === 3 ? [0, 1, 2] : [th]; for (const k of need) if (!themes[k]) { const a = []; for (let i = 0; i < 4; i++) { a.push(street(101 + i * 37 + k * 1000, k)); if (mode === 'load') { $('msg').textContent = `正在佈置街道… ${(i + 1) * 25}%`; await new Promise(r => setTimeout(r)); } } themes[k] = a; }
@@ -818,12 +818,12 @@ const Fire = {                       // 公開網站的資料庫：不用登入�
     this.tok = a[0]; this.till = Date.now() + (a[3] - 120) * 1000; Board.uid = a[2]; store.set('cat3d-fr', a[1]); store.set('cat3d-uid', a[2]);
   },
   row: d => ({ id: d.name.split('/').pop(), n: d.fields?.n?.stringValue, s: +d.fields?.s?.integerValue, k: +d.fields?.k?.integerValue || 0 }),
-  async top() { const j = await this.call(this.base() + ':runQuery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit: 50 } }) }); return j.filter(q => q.document).map(q => this.row(q.document)); },
+  async top() { const j = await this.call(this.base() + ':runQuery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit: 10 } }) }); return j.filter(q => q.document).map(q => this.row(q.document)); },
   async get() { await this.auth(); try { return this.row(await this.call(`${this.base()}/scores/${Board.uid}`)); } catch (e) { if (e.status === 404) return null; throw e; } },
   set(d) { return this.call(`${this.base()}/scores/${Board.uid}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.tok }, body: JSON.stringify({ fields: { n: { stringValue: d.n }, s: { integerValue: String(d.s) }, k: { integerValue: String(d.k) } } }) }); }
 };
 const Board = {                      // 每人一筆最高分；claude.ai 版用頁面的資料庫，公開網站用 Firebase
-  rows: null, uid: null, can: false, state: 'load', cand: 0, timer: 0,
+  rows: null, uid: null, can: false, state: 'load', cand: 0, had: 0, timer: 0,
   async pull() { try { this.rows = (await Fire.top()).filter(q => Number.isFinite(q.s)); this.state = 'ok'; } catch { if (!this.rows) this.state = 'slow'; } this.draw(); },
   async link(open) {
     if (FB) { this.can = !!FB.projectId; this.uid ??= store.get('cat3d-uid', '') || null; if (!FB.projectId) this.state = 'soon'; else if (open) this.pull(); return this.draw(); }
@@ -831,7 +831,7 @@ const Board = {                      // 每人一筆最高分；claude.ai 版用
     try {
       const use = n => window.claude?.use ? window.claude.use(n) : null, [db, user] = await Promise.all([use('db'), use('user')]); if (!db) throw 0;
       this.db = db; this.uid = await user?.id() ?? null; this.can = !!this.uid && await user.can('data.write') !== false;
-      db.collection('scores').orderBy('s', 'desc').limit(50).onSnapshot(q => { this.rows = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => Number.isFinite(d.s)); this.state = 'ok'; clearTimeout(this.timer); this.draw(); }, () => { this.state = 'off'; clearTimeout(this.timer); this.draw(); });
+      db.collection('scores').orderBy('s', 'desc').limit(10).onSnapshot(q => { this.rows = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => Number.isFinite(d.s)); this.state = 'ok'; clearTimeout(this.timer); this.draw(); }, () => { this.state = 'off'; clearTimeout(this.timer); this.draw(); });
     } catch { this.state = 'off'; clearTimeout(this.timer); } this.draw(); this.auto();
   },
   mine() { return this.rows?.find(q => q.id === this.uid); },
@@ -840,14 +840,14 @@ const Board = {                      // 每人一筆最高分；claude.ai 版用
   async save() {                     // 只有比自己原本的高才寫入
     const n = store.get('cat3d-name', '').trim().slice(0, 10), s = Math.round(this.cand); if (!n || !s || !this.can || this.busy) return; this.busy = true;
     try {
-      const d = FB ? Fire : this.db.doc('scores/' + this.uid), o = await d.get(), p = FB ? o : o.exists ? o.data() : null; if (!p || s > p.s || n !== p.n) { await d.set({ n, s: Math.max(s, p?.s || 0), k: Math.max(this.lv || 0, p?.k || 0) }); if (FB) await this.pull(); } this.err = '';
+      const d = FB ? Fire : this.db.doc('scores/' + this.uid), o = await d.get(), p = FB ? o : o.exists ? o.data() : null; this.had = Math.max(s, p?.s || 0); if (!p || s > p.s || n !== p.n) { await d.set({ n, s: Math.max(s, p?.s || 0), k: Math.max(this.lv || 0, p?.k || 0) }); if (FB) await this.pull(); } this.err = '';
     }
     catch (e) { if (e?.code === 'invalid_argument') this.can = false; else this.err = '成績沒有存成功，再按一次試試'; } this.busy = false; this.draw();
   },
   draw() {
-    if ($('board').hidden) return; const L = $('rows'), my = this.mine(); L.textContent = '';
+    if ($('board').hidden) return; const L = $('rows'), my = this.mine(), hi = Math.max(this.cand, this.had), gap = this.rows?.length > 9 ? this.rows[9].s - hi + 1 : 0; L.textContent = '';
     (this.rows || []).forEach((q, i) => { const li = document.createElement('li'); if (q.id === this.uid) li.className = 'me'; for (const t of [i + 1, String(q.n || '無名貓').slice(0, 10), q.s.toLocaleString()]) { const e = document.createElement('span'); e.textContent = t; li.append(e); } L.append(li); });
-    $('bmsg').textContent = this.err || (this.state === 'load' ? '正在讀取排行…' : this.state === 'slow' ? FB ? '連不上排行榜，請檢查網路後再打開一次' : '還連不上排行榜，會繼續試' : this.state === 'soon' ? '排行榜正在準備中，很快就會開放' : this.state === 'off' ? '這裡看不到排行榜。請從 claude.ai 開啟遊戲並登入。' : !this.can ? `目前的權限只能看排行，不能登錄成績。你的最高分是 ${best} 分。` : !this.rows.length ? '還沒有人上榜，當第一個吧' : my ? '' : this.cand ? '填好名字就能上榜' : '跑完一次就能上榜');
+    $('bmsg').textContent = this.err || (this.state === 'load' ? '正在讀取排行…' : this.state === 'slow' ? FB ? '連不上排行榜，請檢查網路後再打開一次' : '還連不上排行榜，會繼續試' : this.state === 'soon' ? '排行榜正在準備中，很快就會開放' : this.state === 'off' ? '這裡看不到排行榜。請從 claude.ai 開啟遊戲並登入。' : !this.can ? `目前的權限只能看排行，不能登錄成績。你的最高分是 ${best} 分。` : !this.rows.length ? '還沒有人上榜，當第一個吧' : my ? '' : gap > 0 ? `你的 ${hi.toLocaleString()} 分還沒進前 10 名，再多 ${gap.toLocaleString()} 分就上榜` : '填好名字就能上榜');
     $('nameForm').hidden = !this.can;
   },
   show(on) { $('board').hidden = !on; if (on) { $('nick').value = store.get('cat3d-name', ''); this.err = ''; this.link(true); this.draw(); $('shut').focus(); } }
