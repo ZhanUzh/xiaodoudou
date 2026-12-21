@@ -563,7 +563,7 @@ const EB = [
   { lv: 7, boss: 'doc', bn: '罐頭博士', hp: 7, tune: 'b5', key: -2, tip: '罐頭塔跳不過去，要換軌道' },
   { lv: 8, boss: 'kid', bn: '小屁孩的遙控車', hp: 8, tune: 'b6', key: 2, tip: '小車會停一下，再衝第二次' },
   { lv: 9, boss: 'robo', bn: '掃地機器人王', hp: 9, tune: 'b7', key: 0, tip: '低的雷射用跳的，高的用滑的' },
-  { lv: 10, boss: 'dream', bn: '噩夢追逐戰', hp: 10, tune: 'b8', key: 2, tip: '撿光球趕走噩夢，漏掉四顆就會被抓到' }];
+  { lv: 10, boss: 'dream', bn: '噩夢追逐戰', hp: 8, tune: 'b8', key: 2, tip: '撿光球趕走噩夢，漏掉六顆就會被抓到' }];
 let shield = true;                    // 藍色大蝴蝶這一趟還能不能擋
 let round = 0, drill = false;        // 第幾隻王；練習時不計分
 const foe = () => S.ch < 3 ? CH[S.ch] : EB[round % EB.length], segsN = ch => ch < 3 ? CH[ch].segs : SEGS, thOf = ch => ch < 3 ? ch : round % 3;
@@ -663,7 +663,7 @@ proto.rcx = () => { const B = new Batch(), c = ['#ffd23f', '#3b78ad', '#e23b4e',
 proto.rc = i => { const B = new Batch(); car(B, 0, 0, .82, ['#e23b2e', '#2f7fd0'][i]); return B.build(); };
 for (const [k, y, c] of [['beamL', .42, '#ff3b30'], ['beamH', 1.35, '#36d0ff']]) proto[k] = () => { const B = new Batch(); for (const x of [-3.55, 3.55]) { B.add('paint', rbox(.34, y + .4, .34, .06), x, (y + .4) / 2, 0, '#f1f3f4'); B.add('metal', cyl(.14, .14, .4, 12).rotateZ(Math.PI / 2), x, y, 0, '#33383c'); } B.add(k === 'beamL' ? 'laserR' : 'laserB', cyl(.09, .09, 7, 10).rotateZ(Math.PI / 2), 0, y, 0, c); B.add('halo', new T.PlaneGeometry(8, 1.3), 0, y, .1, c); if (k === 'beamH') B.add('laserB', cyl(.09, .09, 7, 10).rotateZ(Math.PI / 2), 0, 1.75, 0, c); return B.build(); };
 M.laserR = std({ emissive: '#ff2014', emissiveIntensity: 1.5 }); M.laserB = std({ emissive: '#0a8cff', emissiveIntensity: 1.5 });
-proto.claw = () => { const B = new Batch(); B.add('soft', ball(.8, 18).scale(1, .8, 1), 0, .55, 0, '#2a1838'); B.add('soft', cyl(.5, .62, 2.6, 14), 0, 1.9, -.2, '#221230', .12); for (let k = -1; k < 2; k++) { B.add('soft', ball(.32, 12), k * .46, .3, .55, '#38204a'); B.add('matte', new T.ConeGeometry(.12, .5, 8), k * .46, .2, .95, '#efe6ff', 1.9); } return B.build(); };
+proto.claw = () => { const B = new Batch(); B.add('soft', ball(.8, 18).scale(1, .8, 1), 0, .55, 0, '#6a46a0'); B.add('soft', cyl(.5, .62, 2.6, 14), 0, 1.9, -.2, '#55378a', .12); for (let k = -1; k < 2; k++) { B.add('soft', ball(.32, 12), k * .46, .3, .55, '#8a62c4'); B.add('matte', new T.ConeGeometry(.12, .5, 8), k * .46, .2, .95, '#fff3b8', 1.9); } return B.build(); };
 proto.orb = () => { const B = new Batch(); B.add('lamp', ball(.5, 18), 0, 0, 0, '#ffd23f'); B.add('gold', arc(.72, .05, Math.PI * 2, 30), 0, 0, 0, '#ffc933', 1.2); B.add('halo', new T.PlaneGeometry(5, 5), 0, 0, -.1, '#ffe08a'); return B.build(); };
 const foes = (() => {                // 都面向玩家（+z）
   const eye = (B, x, y, z, r, w = '#fff', p = '#15110d') => { B.add('paint', ball(r, 18).scale(1, 1.1, .5), x, y, z, w); B.add('paint', ball(r * .52, 14).scale(1, 1.15, .5), x * .94, y - r * .08, z + r * .36, p); B.add('head', ball(r * .15, 8), x * .94 + r * .16, y + r * .2, z + r * .62, '#fff'); };
@@ -854,7 +854,7 @@ const RAGES = {
   doc:     { combo: .32, mad: .58, gap: .69, fast: .87, calm: .82, rest: 1 },
   kid:     { combo: .34, mad: .61, gap: .67, fast: .87, calm: .84, rest: .98 },
   robo:    { combo: .34, mad: .62, gap: .67, fast: .86, calm: .84, rest: .95 },
-  dream:   { combo: .36, mad: .65, gap: .65, fast: .85, calm: .85, rest: .93 }
+  dream:   { combo: .27, mad: .48, gap: .73, fast: .9,  calm: .85, rest: 1.02 }
 };
 const FULLP = { capy: .4, octo: .36, kid: .3, robo: .8, dream: .4 };
 // 遙控車的二段衝刺：先衝到前面停住、亮警告，再加速衝過來。位置只看貓還要跑多遠，所以一定準時到
@@ -900,7 +900,7 @@ function growStep(o) {
   const n = clamp(Math.ceil(o.len / TL), 1, NV.rift); if (n !== o.n) { o.n = n; o.m.scale.z = 1; give(o); o.m = take('rift', n - 1); }
 }
 function dashers(ls, z, v, extra) {
-  const b = S.b, go = (b.mad ? DASH.mad : DASH.go) + Math.random() * .1; ls.forEach(([l, k], i) => { const o = put(k, l, z, { dash: 1, D: S.dist - z, v0: v, go, lead: !i, ...extra }); o.z = dashZ(o); if (!extra) Object.assign(o, { fx: b.x, fz: b.z - o.z, fly: .3 }); });
+  const b = S.b, go = (b.kind === 'dream' ? .62 : b.mad ? DASH.mad : DASH.go) + Math.random() * .1; ls.forEach(([l, k], i) => { const o = put(k, l, z, { dash: 1, D: S.dist - z, v0: v, go, lead: !i, ...extra }); o.z = dashZ(o); if (!extra) Object.assign(o, { fx: b.x, fz: b.z - o.z, fly: .3 }); });
 }
 // 一般招式：從王身邊出發，越來越快衝向玩家；到達的時間跟以前一樣，所以一定躲得掉
 const RUSH = 1.7;
@@ -937,7 +937,7 @@ function trick(b, z, v, safe, from) {       // 每隻王的招式不一樣；saf
   if (k === 'doc') { other(l => put('tower', l, z, from)); if (same) return put('can', safe, far(4), fz(4)), 'low'; }
   if (k === 'kid') { const c = Math.random() < .6; rcs([0, 1, 2].filter(l => c || l !== safe), z, v, safe); if (c) return 'low'; }
   if (k === 'robo') { other(l => put('low', l, z, from)); if (b.wave % 3 === 2 && same) return put('low', safe, z, from), 'low'; }
-  if (k === 'dream') { other(l => put('claw', l, z)); if (same) return put('shade', safe, z, from), 'low'; }
+  if (k === 'dream') { const one = Math.random() < .5 ? S.lane : -1; other(l => { if (one < 0 || one === safe || l === one) put('claw', l, z); }); if (same) return put('shade', safe, z, from), 'low'; }
   return 'none';
 }
 function ink() { const e = $('ink'); e.className = ''; void e.offsetWidth; e.className = 'on'; sfx('land', 1, .5); }
@@ -959,7 +959,7 @@ function wave() {
 function stepBoss(dt) {
   const b = S.b; b.t += dt; b.hurt -= dt;
   if (b.out) { b.out += dt; b.z -= dt * (b.kind === 'dog' ? -4 : 26); if (b.out > 1.9) win(); return; }
-  b.z = mix(b.z, -Math.min(34, S.speed * 1.6 + 3) - (b.kind === 'garbage' ? 1 : 0) + b.near * 5, Math.min(1, dt * 2.4)); b.x = mix(b.x, b.tx, Math.min(1, dt * 3));
+  b.z = mix(b.z, -Math.min(34, S.speed * 1.6 + 3) - (b.kind === 'garbage' ? 1 : 0) + b.near * 3.4, Math.min(1, dt * 2.4)); b.x = mix(b.x, b.tx, Math.min(1, dt * 3));
   if (b.t > 1.2 && (b.next -= dt) <= 0) wave();
   if (b.kind === 'garbage' && (b.tune -= dt) < 0) { sfx('horn', .7, .9); b.tune = 6; }
 }
@@ -1001,7 +1001,7 @@ function step(dt) {
   }
   for (const h of S.shots) { h.t += dt / .5; if (h.t >= 1) { h.m.visible = false; near.remove(h.m); pool[h.m.userData.k].push(h.m); S.shots = S.shots.filter(q => q !== h); hitBoss(); } } S.shots = S.shots.filter(h => h.t < 1);
   for (const q of S.fishes) { q.z += mv; if (worn.pet === 'jingle' && !q.got && q.z > -9 && q.z < 1.5) { const k = Math.min(1, dt * 11); q.x += (S.x - q.x) * k; q.y += (S.y + .6 - q.y) * k; } if (!q.got && Math.abs(q.z) < .75 && Math.abs(q.x - S.x) < .95 && q.y > S.y - .5 && q.y < S.y + 1.7) { q.got = true; S.fish++; S.st = Math.min(100, S.st + TUNE.fishEnergy); munch(); } }
-  for (const o of S.obs) if (o.orb && !o.got && !o.lost && o.z > 1.5 && !S.b.out) { o.lost = true; if (++S.b.near >= 4) return die('dream'); sign(`漏掉光球，噩夢更靠近了（${S.b.near}／4）`, 1300); sfx('lose', .5, .7); }
+  for (const o of S.obs) if (o.orb && !o.got && !o.lost && o.z > 1.5 && !S.b.out) { o.lost = true; if (++S.b.near >= 6) return die('dream'); sign(`漏掉光球，噩夢更靠近了（${S.b.near}／6）`, 1300); sfx('lose', .5, .7); }
   if (S.fishes.length > 8) S.fishes = S.fishes.filter(q => q.z < 5 && !q.got);
   S.obs = S.obs.filter(o => { if (o.z - (o.len || 0) > 12 || o.got) { give(o); return false; } return true; });
   if (!S.b) { S.st -= dt * mix(TUNE.drainEasy, TUNE.drainHard, diff()) * (TUNE.chDrain[S.ch] || 1) * (worn.pet === 'tudi' ? .6 : 1); if (S.st < 40 && !S.barked) { S.barked = true; sfx('bark'); sfx('bark', .9, 1, .3); } if (S.st > 55) S.barked = false; if (S.st <= 0) { S.st = 0; return die('dog'); } }
