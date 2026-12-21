@@ -92,6 +92,7 @@ h1{text-wrap:balance;font-size:clamp(34px,8.5vw,52px);line-height:1.05;margin:0 
 /* ---------- 可以自己調的數字 ---------- */
 const TUNE = {
   maxSpeed: 33, accel: .2,   // 每秒幾公尺；每秒加快多少
+  turnRest: 2.1,             // 轉彎後幾秒才遇到第一排障礙
   gapEasy: .92, gapHard: .6,                 // 障礙間隔幾秒（越小越難）
   jumpHeight: 1.9, jumpTime: .64, slideTime: .62,
   fishPoints: 5, fishEnergy: 2.6, drainEasy: 4.6, drainHard: 8
@@ -99,7 +100,7 @@ const TUNE = {
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const touch = matchMedia('(hover:none)').matches;
+const touch = matchMedia('(hover:none),(pointer:coarse)').matches;
 const T = window.THREE;
 let R3 = null;
 try { R3 = new T.WebGLRenderer({ canvas: $('cv'), antialias: true, stencil: true, powerPreference: 'high-performance' }); }
@@ -616,7 +617,7 @@ function fillSeg(sg, nextInf, nextTh) {       // 成為目前街道時，補完�
 function turn(d) {
   const over = S.sd - cur.J, nx = cur.next[d], x0 = S.x; for (const e of cur.dirs) if (e !== d) { drop(cur.next[e]); delete cur.next[e]; }
   drop(old); old = cur; old.next = {}; cur = nx; S.sd = d * x0; S.x = -d * over; cp.x += S.x - x0; cl.x += S.x - x0; S.lane = S.prev = 1; S.turn = 0; S.turns++; yaw = -d * Math.PI / 2;
-  S.obs.forEach(give); S.obs = []; S.fishes = []; S.next = 30; S.safe = 1; S.solid = [0, 0, 0]; S.clear = [0, 0, 0]; S.path = []; fillSeg(cur, S.turns + 1 >= segsN(S.ch), thOf(S.ch)); sfx('turn'); song();
+  S.obs.forEach(give); S.obs = []; S.fishes = []; S.next = Math.max(42, S.speed * TUNE.turnRest); S.safe = 1; S.solid = [0, 0, 0]; S.clear = [0, 0, 0]; S.path = []; fillSeg(cur, S.turns + 1 >= segsN(S.ch), thOf(S.ch)); sfx('turn'); song();
 }
 
 /* ================= 聲音 ================= */
@@ -915,7 +916,8 @@ function show(t, dt) {
   if (garb.visible) { garb.position.set(b.x, .06 * Math.abs(Math.sin(t * 13)), b.z); garb.rotation.set(0, b.out ? b.out * .5 : 0, b.hurt > 0 ? Math.sin(b.hurt * 40) * .12 : .025 * Math.sin(t * 7)); }
   fly.G.visible = mode === 'title' || mode === 'card' && S.ch === 0 && !b; if (fly.G.visible) { fly.G.position.set(.16 + .06 * Math.sin(t * 1.3), 1.37 + .06 * Math.sin(t * 2.1), -1.06 + .08 * Math.cos(t * 1.7)); fly.G.scale.setScalar(.72); fly.G.rotation.set(-.35, .5, .35 + .2 * Math.sin(t)); const a = .15 + Math.abs(Math.sin(t * 9)) * .85; fly.w[0].rotation.y = a; fly.w[1].rotation.y = -a; }
 }
-let PRt = Math.min(window.devicePixelRatio || 1, 1.5), avg = 1 / 60, calmT = 0, lastT = 0, shown = '', barV = -1;
+const DPR = window.devicePixelRatio || 1, PRmax = Math.min(DPR, touch ? 2.25 : 1.5), PRmin = Math.min(DPR, touch ? 1.4 : .75);   // 手機螢幕小，畫質太低很明顯
+let PRt = PRmax, was = null, avg = 1 / 60, calmT = 0, lastT = 0, shown = '', barV = -1;
 function size() { R3.setPixelRatio(PRt); R3.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerHeight > innerWidth ? 64 : 52; cam.updateProjectionMatrix(); }
 function hud() {
   const s = score(), left = !S.b && !cur.inf ? Math.max(0, Math.round(((segsN(S.ch) - S.turns) * (5 * CL + 2 * HALF) - S.sd) / 10) * 10) : 0, k = s + '|' + left; if (k !== shown) { shown = k; $('score').textContent = s; $('left').textContent = left && mode === 'play' ? `${drill ? '練習中，' : ''}離${foe().bn}還有 ${left} 公尺` : drill && mode === 'play' ? '練習中，不計分' : ''; }
@@ -926,7 +928,8 @@ function frame(ms) {
   const raw = (ms - lastT) / 1000 || 0; lastT = ms; const dt = Math.min(.05, raw), t = ms / 1000;
   if (mode !== 'load') {
     if (mode === 'play') {               // 跟不上時自動降低解析度，順暢優先
-      if (raw < .2) avg += (raw - avg) * .05; calmT += raw; if (avg > .0195 && calmT > 1) { calmT = 0; avg = 1 / 60; if (PRt > .75) { PRt = Math.max(.75, PRt * .8); size(); } else if (sunL.shadow.mapSize.x > 512) { sunL.shadow.mapSize.setScalar(512); sunL.shadow.map?.dispose(); sunL.shadow.map = null; } }
+      if (raw < .2) avg += (raw - avg) * .05; calmT += raw; if (was && was !== 'lock' && calmT > 1.5) { if (avg > was.avg * .88) { PRt = was.pr; was = 'lock'; size(); } else was = null; calmT = 0; }      // 降了也沒變順（例如 LINE 限制每秒 30 張），就把畫質還原
+      if (avg > .0195 && calmT > 1.5 && was !== 'lock') { calmT = 0; if (PRt > PRmin) { was = { avg, pr: PRt }; PRt = Math.max(PRmin, PRt * .8); size(); } else if (sunL.shadow.mapSize.x > 512) { sunL.shadow.mapSize.setScalar(512); sunL.shadow.map?.dispose(); sunL.shadow.map = null; } }
       let r = dt; while (r > 0 && mode === 'play') { step(Math.min(r, 1 / 120)); r -= 1 / 120; } }
     if (mode !== 'pause') light(dt); view(dt, t); show(t, dt); R3.render(scene, cam); hud();
   }
