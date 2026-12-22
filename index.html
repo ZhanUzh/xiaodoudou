@@ -142,7 +142,7 @@ const TUNE = {
   chGap: [1.6, 1.4, 1.12], chRest: [.4, .32, .1], chDrain: [.65, .85, 1],   // 前三章：障礙隔多遠、安全軌道空著的機率、體力掉多快
   maxSpeed: 33, accel: .2,   // 每秒幾公尺；每秒加快多少
   turnRest: 2.1,             // 轉彎後幾秒才遇到第一排障礙
-  gapEasy: .92, gapHard: .6,                 // 障礙間隔幾秒（越小越難）
+  gapEasy: .92, gapHard: .6, gapMin: .74,                 // 障礙間隔幾秒（越小越難）
   jumpHeight: 1.9, jumpTime: .64, slideTime: .62,
   fishPoints: 5, fishEnergy: 2.6, drainEasy: 4.6, drainHard: 8
 };
@@ -845,6 +845,7 @@ function reset(ch = 0, boss = false) {
   $('sign').hidden = true; if (S) S.obs.forEach(give); drop(old); const c0 = cur; cur = old = null; drop(c0); yaw = 0;
   const C0 = CH[ch] || { speed: 19 + Math.min(9, round * .9) }, th = thOf(ch), N = segsN(ch);
   S = { ch, t: 0, dist: 0, sd: 0, turns: 0, turn: 0, speed: C0.speed + (boss ? 2 : 0), fish: 0, x: 0, lane: 1, prev: 1, y: 0, v: 0, air: false, slide: 0, jbuf: 0, sbuf: 0, st: 100, obs: [], fishes: [], shots: [], next: 42, safe: 1, solid: [0, 0, 0], clear: [0, 0, 0], path: [], rn: 0, tl: [-1, -1, -1], drv: [-1, -1, -1], ph: 0, sky: th, barked: false, deadAt: 0, shake: 0, dogZ: 9, b: null, fall: 0, inv: 0, cmT: -9, cmX: 0, hr: -4 };
+  if (fast()) S.speed = fastV();
   cur = seg(th, new T.Matrix4(), true, boss); if (boss) S.turns = N; fillSeg(cur, !boss && N <= 1, th); $('ink').className = '';
   for (const o of [kingB, garb]) o.visible = false; bell.visible = ch === 3; island.on = ch === 0 && !boss; if (boss) startBoss();
 }
@@ -857,7 +858,7 @@ const rnd = a => a[Math.random() * a.length | 0];
 function pickSafe() { const o = [S.safe - 1, S.safe, S.safe + 1].filter(l => l >= 0 && l < 3 && !S.solid[l] && S.tl[l] !== S.rn), m = o.filter(l => l !== S.safe); return S.safe = m.length && Math.random() < .8 ? rnd(m) : o.includes(S.safe) ? S.safe : o[0]; }
 function spawnRow() {
   S.rn++;
-  const z = -(S.next - S.sd), t = diff(), v = S.speed, gap = v * mix(TUNE.gapEasy, TUNE.gapHard, t) * (TUNE.chGap[S.ch] || Math.max(.8, 1 - .025 * round)) + 4.5, room = cur.J - 13 - S.next, late = S.ch > 0 || S.turns > 1;
+  const z = -(S.next - S.sd), t = diff(), v = S.speed, gap = Math.max(v * TUNE.gapMin, v * mix(TUNE.gapEasy, TUNE.gapHard, t) * (TUNE.chGap[S.ch] || Math.max(.8, 1 - .025 * round)) + 4.5), room = cur.J - 13 - S.next, late = S.ch > 0 || S.turns > 1;
   if (Math.random() < (S.ch ? .12 : .05) + t * .12 && !S.solid.some(Boolean) && !S.clear.some(Boolean)) {                 // 整條路裂開，一定要跳
     gapAt(1, z, true); fishLine(S.safe, z + 3.4, 4, .9, 1.5); S.path.push({ d: S.dist + S.next - S.sd, lane: S.safe, type: 'low' }); S.next += gap; return;
   }
@@ -918,6 +919,8 @@ const RAGES = {
 };
 const FULLP = { capy: .4, octo: .36, kid: .3, robo: .8, dream: .4 };
 // 遙控車的二段衝刺：先衝到前面停住、亮警告，再加速衝過來。位置只看貓還要跑多遠，所以一定準時到
+const FAST = { from: 30, per: .9, max: 46 };      // 打完第 9 隻王後：從多快開始、每 1,000 分快多少、最快多少
+let fastAt = 0, fastN = 0; const fast = () => S && !drill && S.ch === 3 && round >= 6, fastV = () => Math.min(FAST.max, FAST.from + Math.max(0, score() - fastAt) / 1000 * FAST.per);
 const LEAD = 2.15;                    // 招式提早幾秒出發，王也站在那麼遠的地方
 const LOOSE = 1.25, loose = () => S.ch < 3 ? LOOSE : Math.max(.95, LOOSE - .04 * (round + 1)), LINK = .6;          // 攻擊間隔放寬幾倍、連續兩招的機率打幾折
 const DASH = { stop: 1.4, go: .66, mad: .56, at: 20 };          // 到達前幾秒停住、幾秒前第二次衝刺（生氣後更晚才衝）、停在前面幾公尺
@@ -1046,7 +1049,8 @@ function hitBoss() {
   if (b.hp <= 0) { b.out = .01; S.obs.forEach(give); S.obs = []; S.path = []; clearShots(); S.won = true; song(); sfx('win', 1, 1, .15); sign((S.ch < 3 || round === 2 || round === 5) && Life.heal() ?      /* 難度 1、2、3、6、9 的王，第一次打贏補心 */ '打贏了！\n補回一顆心' : '打贏了！', 1800); Day.add('boss'); }
 }
 function step(dt) {
-  S.t += dt; S.speed = Math.min(TUNE.maxSpeed, S.speed + TUNE.accel * dt);
+  S.t += dt; if (fast()) { const v = fastV(), n = Math.floor((v - FAST.from) / 4); S.speed += Math.max(-3 * dt, Math.min(3 * dt, v - S.speed)); if (n > fastN && !S.b) { fastN = n; sign('分數越高，跑越快！\n速度提升', 1600); sfx('turn', .9, 1.4); } }
+  else S.speed = Math.min(TUNE.maxSpeed, S.speed + TUNE.accel * dt);
   const mv = S.speed * dt; S.dist += mv; S.sd += mv; S.ph += dt * (9 + S.speed * .42);
   if (!cur.inf) { while (S.next - S.sd < FAR && S.next < cur.J - 13) spawnRow(); const left = cur.J - S.sd; if (S.turn && left <= 0) turn(S.turn); else if (left < -2.7) return die('wall'); }
   else { if (!S.b && S.sd > 24) startBoss(); if (S.b) { stepBoss(dt); if (mode !== 'play') return; } for (const q of cur.cs) if (q.s + CL < S.sd - 34) { q.s = Math.max(...cur.cs.map(a => a.s)) + CL; q.c.position.z = -q.s - CL; } }
@@ -1091,12 +1095,12 @@ const BF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.500 10C10 4
 const Run = {                        // 闖關進度：每一章開頭和王出現時記一次，離開再回來就從那裡接著跑
   at: null,
   mark(boss) { if (drill) return; this.at = { ch: S.ch, boss, round, carry: score(), st: Math.max(50, Math.round(S.st)) }; this.save(); },
-  save() { if (this.at && !drill) store.set('cat3d-run', JSON.stringify({ ...this.at, run: Purse.run, got: Purse.got, shield, hp: Life.hp, star: Life.star, stars: Life.got })); },
+  save() { if (this.at && !drill) store.set('cat3d-run', JSON.stringify({ ...this.at, run: Purse.run, got: Purse.got, shield, hp: Life.hp, star: Life.star, stars: Life.got, fast: fastAt })); },
   clear() { this.at = null; store.set('cat3d-run', ''); },
   load() {
-    try { const d = JSON.parse(store.get('cat3d-run', '')), n = v => Math.max(0, Math.floor(+v || 0)); if (!d || !(d.ch >= 0 && d.ch <= 3) || !(d.boss || n(d.carry))) return null; return { ch: n(d.ch), boss: !!d.boss, round: n(d.round), carry: n(d.carry), st: Math.min(100, n(d.st) || 100), run: n(d.run), got: n(d.got), shield: d.shield !== false, hp: Math.min(HEARTS, n(d.hp) || HEARTS), star: !!d.star, stars: n(d.stars) }; } catch { return null; }
+    try { const d = JSON.parse(store.get('cat3d-run', '')), n = v => Math.max(0, Math.floor(+v || 0)); if (!d || !(d.ch >= 0 && d.ch <= 3) || !(d.boss || n(d.carry))) return null; return { ch: n(d.ch), boss: !!d.boss, round: n(d.round), carry: n(d.carry), st: Math.min(100, n(d.st) || 100), run: n(d.run), got: n(d.got), shield: d.shield !== false, hp: Math.min(HEARTS, n(d.hp) || HEARTS), star: !!d.star, stars: n(d.stars), fast: n(d.fast) || n(d.carry) }; } catch { return null; }
   },
-  async go(d) { drill = false; round = d.round; carry = d.carry; Purse.start(); Purse.run = d.run; Purse.got = d.got; shield = d.shield; Life.start(d); await goTo(d.ch, d.boss); S.st = d.st; }
+  async go(d) { drill = false; round = d.round; carry = d.carry; Purse.start(); Purse.run = d.run; Purse.got = d.got; shield = d.shield; Life.start(d); fastAt = d.fast; fastN = 0; await goTo(d.ch, d.boss); S.st = d.st; }
 };
 const JOBS = [                       // 每日任務：每天從三組各挑一個。k 是算什麼、n 是目標、g 送幾隻小蝴蝶、max 是看單趟最高
   [{ k: 'fish', n: 40, g: 3, t: '吃 40 條小魚' }, { k: 'jump', n: 30, g: 3, t: '跳 30 次' }, { k: 'slide', n: 20, g: 3, t: '滑行 20 次' }, { k: 'turn', n: 6, g: 3, t: '在路口轉彎 6 次' }],
@@ -1195,7 +1199,7 @@ async function home() { if (busy) return; busy = true; wake(); $('cover').classN
 const again = () => { if (performance.now() - S.deadAt < 450) return; carry = 0; goTo(S.ch, true); };
 async function goTo(ch, boss = false) {            // 不停下來，直接接到下一章；3 是無盡模式
   if (busy) return; busy = true; wake(); pre('m' + thOf(ch)); pre(ch < 3 ? 'b' + ch : EB[round % 6].tune); mode = 'go'; ui(); $('lead').hidden = true; if (drill) { shield = true; Life.start(); } $('cover').className = 'on'; await wait(360); mode = 'load';
-  await prep(ch); reset(ch, boss); if (!boss) Run.mark(false); snap(); if (!boss) S.next = ch === 0 ? 78 : 84; busy = false; intro = 1; play(); view(9, 0); cp.copy(ca); cl.copy(cb); if (!boss) { const n = EB[round % 6]; story(ch < 3 ? CH[ch] : round ? { name: `下一隻：${n.bn}`, text: `${rank(n)}。${n.tip}。` } : FREE, ch === 3 && !round ? 8000 : 5500); } await wait(60); $('cover').className = ''; if (document.hidden) pause(true);
+  await prep(ch); reset(ch, boss); if (!boss) Run.mark(false); snap(); if (!boss) S.next = ch === 0 ? 78 : 84; busy = false; intro = 1; play(); view(9, 0); cp.copy(ca); cl.copy(cb); if (!boss) { const n = EB[round % 6]; story(ch < 3 ? CH[ch] : round ? { name: `下一隻：${n.bn}`, text: round === 6 ? '9 隻王都打過了！接下來分數越高，跑越快。' : `${rank(n)}。${n.tip}。` } : FREE, ch === 3 && !round ? 8000 : 5500); } await wait(60); $('cover').className = ''; if (document.hidden) pause(true);
 }
 function play() { if (!/Firefox/.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch {} wake(); mode = 'play'; ui(); }
 function saved(w) {                    // 依序：星星、藍色大蝴蝶（每趟一次）、愛心；都沒了才結束
@@ -1218,7 +1222,7 @@ let skip = null; async function finish(sc) {        // 正式模式結束：進�
 }
 function win() {
   if (drill) { S.deadAt = performance.now(); return panel('打贏了！', `你打敗了${foe().bn}`, '重新', again, 'over'); }
-  const ch = S.ch; if (ch === 3) { S.dist += EB[round % 6].lv * 100; round++; } const sc = score(); if (sc > best && !drill) { best = sc; store.set('cat3d-best', best); }
+  const ch = S.ch; if (ch === 3) { S.dist += EB[round % 6].lv * 100; round++; } const sc = score(); if (ch === 3 && round === 6) { fastAt = sc; fastN = 0; } if (sc > best && !drill) { best = sc; store.set('cat3d-best', best); }
   if (ch < 3) { round = 0; } carry = sc; goTo(Math.min(3, ch + 1));
 }
 let resume = null; function pause(on) { if (on && mode === 'play') { Purse.save(); const f = onGo; panel('暫停中', '貓咪在原地等你', '繼續', () => pause(false), 'pause'); resume = f; ac?.suspend(); } else if (!on && mode === 'pause') { wake(); mode = 'play'; ui(); } }
